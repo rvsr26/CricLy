@@ -30,3 +30,36 @@ graph TD
     Kafka --> AI
     ML --> Redis
     AI --> Redis
+    Backend <--> ML
+```
+
+## 🚀 Key Features
+
+### 1. **Elite Engineering**
+- **Event-Driven Architecture**: Uses Apache Kafka for high-throughput event processing.
+- **CQRS Pattern**: Separated Read/Write models using Redis and PostgreSQL.
+- **Event Replay Engine**: Reconstruct match states from Kafka logs for time-travel debugging.
+- **Distributed Tracing**: OpenTelemetry integration for tracing events across microservices.
+
+### 2. **Real-time & AI**
+- **Live Match Center**: Sub-second updates via WebSockets.
+- **XGBoost Win Predictor**: Real-time win probability calculation.
+- **AI Match Narrative**: Contextual match commentary generated via GPT-4.
+
+### 3. **Premium UX**
+- **Glassmorphic UI**: Modern dark theme with smooth Framer Motion animations.
+- **Command Palette**: `Ctrl + K` interface for ultra-fast navigation.
+- **Time-Travel Slider**: Revisit any moment of the match with instant state reconstruction.
+- **Official Scoring Panel**: Professional interface with keyboard shortcuts (`0-6`, `W`, `U`).
+
+---
+
+## 🛠 Tech Stack
+
+- **Frontend**: React 18, TypeScript, Tailwind CSS, Redux Toolkit, Framer Motion, Recharts.
+- **Backend**: FastAPI, SQLAlchemy (Async), Alembic, Pydantic.
+- **Data**: PostgreSQL 15, Redis 7, Apache Kafka (Confluent).
+- **AI/ML**: XGBoost, Scikit-learn, LangChain, OpenAI.
+- **DevOps**: Docker, Docker Compose, Nginx, Prometheus, Grafana, k6.
+
+---
