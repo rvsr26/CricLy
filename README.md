@@ -63,3 +63,31 @@ graph TD
 - **DevOps**: Docker, Docker Compose, Nginx, Prometheus, Grafana, k6.
 
 ---
+
+## 🏁 Quick Start
+
+### 1. Launch Services
+```bash
+docker-compose up --build
+```
+
+### 2. Seed Enterprise Data
+```bash
+docker-compose exec backend python scripts/seed_data.py
+```
+
+### 3. Run Load Tests
+```bash
+k6 run scripts/load_test.js
+```
+
+---
+
+## 🔐 Security & Reliability
+- **Security Headers**: Nginx configured with CSP, X-Frame-Options, and HSTS.
+- **Kafka Resilience**: Idempotent producers with exponential backoff retries.
+- **Database Optimization**: Indexed on critical fields (`match_id`, `player_id`, `timestamp`).
+
+---
+
+Built with ❤️ for High-Performance Sports Tech.
