@@ -6,3 +6,5 @@ scrape_configs:
     static_configs:
       - targets: ['backend:8000']
     metrics_path: '/metrics'
+
+// improve inline documentation in prometheus.yml (2026-05-04 14:13:31 +0530)
