@@ -14,3 +14,5 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+
+# improve inline documentation in env.py (2026-05-05 17:47:00 +0530)
