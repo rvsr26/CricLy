@@ -12,3 +12,5 @@ REQUEST_LATENCY = Histogram(
 ACTIVE_WS_CONNECTIONS = Gauge(
     "active_websocket_connections", "Number of active websocket connections", ["match_id"]
 )
+
+# format code in metrics.py with Prettier (2026-05-05 18:58:52 +0530)
