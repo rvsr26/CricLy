@@ -12,5 +12,17 @@ REQUEST_LATENCY = Histogram(
 ACTIVE_WS_CONNECTIONS = Gauge(
     "active_websocket_connections", "Number of active websocket connections", ["match_id"]
 )
+KAFKA_MESSAGES_PRODUCED = Counter(
+    "kafka_messages_produced_total", "Total kafka messages produced", ["topic"]
+)
+ML_INFERENCE_LATENCY = Histogram(
+    "ml_inference_latency_seconds", "ML Model inference latency"
+)
 
-# format code in metrics.py with Prettier (2026-05-05 18:58:52 +0530)
+def metrics_middleware(app):
+    @app.middleware("http")
+    async def track_metrics(request, call_next):
+        start_time = time.time()
+        response = await call_next(request)
+        latency = time.time() - start_time
+        
