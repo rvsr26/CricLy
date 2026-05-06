@@ -13,3 +13,5 @@ class APIKey(Base):
     name: Mapped[str] = mapped_column(String(50))
 
 # add logs to api_key_model.py (2026-05-06 17:42:22 +0530)
+
+# format code in api_key_model.py with Prettier (2026-05-06 18:15:37 +0530)
