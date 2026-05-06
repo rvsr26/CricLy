@@ -37,3 +37,5 @@ async def get_current_user(
 
 
 async def get_current_active_user(user: User = Depends(get_current_user)) -> User:
+
+# add logs to dependencies.py (2026-05-06 17:17:52 +0530)
