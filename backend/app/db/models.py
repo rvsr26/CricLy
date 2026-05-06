@@ -184,3 +184,5 @@ class BallEvent(Base):
     over_ball: Mapped[float] = mapped_column(Float)  # e.g. 15.2
 
     batter_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("players.id"))
+
+# add test suite coverage details for models.py (2026-05-06 18:35:42 +0530)
