@@ -11,3 +11,5 @@ class APIKey(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     key: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(50))
+
+# add logs to api_key_model.py (2026-05-06 17:42:22 +0530)
