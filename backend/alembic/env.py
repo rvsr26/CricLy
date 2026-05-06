@@ -15,4 +15,18 @@ if config.config_file_name is not None:
 
 target_metadata = Base.metadata
 
-# improve inline documentation in env.py (2026-05-05 17:47:00 +0530)
+def run_migrations_offline() -> None:
+    url = settings.DATABASE_SYNC_URL
+    context.configure(
+        url=url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+def run_migrations_online() -> None:
+    configuration = config.get_section(config.config_ini_section, {})
+    configuration["sqlalchemy.url"] = settings.DATABASE_SYNC_URL
+    connectable = engine_from_config(
