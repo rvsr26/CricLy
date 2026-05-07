@@ -55,3 +55,5 @@ def require_role(*roles: UserRole):
 
 require_admin = require_role(UserRole.ADMIN)
 require_analyst = require_role(UserRole.ADMIN, UserRole.ANALYST)
+
+# format code in dependencies.py with Prettier (2026-05-07 17:24:58 +0530)
