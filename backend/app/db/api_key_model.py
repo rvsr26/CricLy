@@ -11,7 +11,9 @@ class APIKey(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     key: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     name: Mapped[str] = mapped_column(String(50))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    rate_limit: Mapped[int] = mapped_column(Integer, default=1000) # req per day
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    last_used_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
 
-# add logs to api_key_model.py (2026-05-06 17:42:22 +0530)
-
-# format code in api_key_model.py with Prettier (2026-05-06 18:15:37 +0530)
+    user = relationship("User")
