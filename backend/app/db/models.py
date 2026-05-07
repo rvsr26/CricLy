@@ -184,5 +184,84 @@ class BallEvent(Base):
     over_ball: Mapped[float] = mapped_column(Float)  # e.g. 15.2
 
     batter_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("players.id"))
+    bowler_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("players.id"))
+    fielder_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("players.id"), nullable=True)
 
-# add test suite coverage details for models.py (2026-05-06 18:35:42 +0530)
+    runs_off_bat: Mapped[int] = mapped_column(Integer, default=0)
+    extras: Mapped[int] = mapped_column(Integer, default=0)
+    total_runs: Mapped[int] = mapped_column(Integer, default=0)
+
+    event_type: Mapped[BallEventType] = mapped_column(Enum(BallEventType), default=BallEventType.NORMAL)
+    is_wicket: Mapped[bool] = mapped_column(Boolean, default=False)
+    wicket_type: Mapped[Optional[WicketType]] = mapped_column(Enum(WicketType), nullable=True)
+    dismissed_player_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("players.id"), nullable=True)
+
+    shot_type: Mapped[Optional[str]] = mapped_column(String(50))  # cover_drive, pull, etc.
+    pitch_x: Mapped[Optional[float]] = mapped_column(Float)  # pitch map x
+    pitch_y: Mapped[Optional[float]] = mapped_column(Float)  # pitch map y
+    wagon_x: Mapped[Optional[float]] = mapped_column(Float)  # wagon wheel x
+    wagon_y: Mapped[Optional[float]] = mapped_column(Float)  # wagon wheel y
+
+    # Scorecard snapshot at this point
+    score_at_ball: Mapped[int] = mapped_column(Integer, default=0)
+    wickets_at_ball: Mapped[int] = mapped_column(Integer, default=0)
+
+    timestamp: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    match: Mapped["Match"] = relationship("Match", back_populates="ball_events")
+    batter: Mapped[Optional["Player"]] = relationship("Player", foreign_keys=[batter_id])
+    bowler: Mapped[Optional["Player"]] = relationship("Player", foreign_keys=[bowler_id])
+
+    __table_args__ = (
+        Index("ix_ball_events_match_innings", "match_id", "innings"),
+        Index("ix_ball_events_batter", "batter_id"),
+        Index("ix_ball_events_bowler", "bowler_id"),
+        Index("ix_ball_events_timestamp", "timestamp"),
+    )
+
+
+# ─── Commentary ──────────────────────────────────────────────────────────────
+
+class Commentary(Base):
+    __tablename__ = "commentary"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    match_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("matches.id"), nullable=False)
+    ball_event_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("ball_events.id"), nullable=True)
+    over_ball: Mapped[Optional[float]] = mapped_column(Float)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    is_ai_generated: Mapped[bool] = mapped_column(Boolean, default=False)
+    commentary_type: Mapped[str] = mapped_column(String(50), default="ball")  # ball, over, match, milestone
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    match: Mapped["Match"] = relationship("Match", back_populates="commentary_list")
+
+    __table_args__ = (Index("ix_commentary_match_id", "match_id"),)
+
+
+# ─── Prediction ──────────────────────────────────────────────────────────────
+
+class Prediction(Base):
+    __tablename__ = "predictions"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    match_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("matches.id"), nullable=False)
+    ball_event_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("ball_events.id"), nullable=True)
+
+    team1_win_prob: Mapped[float] = mapped_column(Float, default=0.5)
+    team2_win_prob: Mapped[float] = mapped_column(Float, default=0.5)
+
+    # Input features
+    score: Mapped[int] = mapped_column(Integer, default=0)
+    wickets: Mapped[int] = mapped_column(Integer, default=0)
+    overs: Mapped[float] = mapped_column(Float, default=0.0)
+    target: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    current_rr: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    required_rr: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+
+    model_version: Mapped[str] = mapped_column(String(50), default="v1.0")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    match: Mapped["Match"] = relationship("Match", back_populates="predictions")
+
+    __table_args__ = (Index("ix_predictions_match_id", "match_id"),)
