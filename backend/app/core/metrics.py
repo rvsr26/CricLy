@@ -26,3 +26,16 @@ def metrics_middleware(app):
         response = await call_next(request)
         latency = time.time() - start_time
         
+        endpoint = request.url.path
+        REQUEST_COUNT.labels(
+            method=request.method, 
+            endpoint=endpoint, 
+            http_status=response.status_code
+        ).inc()
+        REQUEST_LATENCY.labels(method=request.method, endpoint=endpoint).observe(latency)
+        
+        return response
+
+    @app.get("/metrics")
+    async def metrics():
+        return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
