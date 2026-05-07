@@ -37,5 +37,21 @@ async def get_current_user(
 
 
 async def get_current_active_user(user: User = Depends(get_current_user)) -> User:
+    if not user.is_active:
+        raise HTTPException(status_code=400, detail="Inactive user")
+    return user
 
-# add logs to dependencies.py (2026-05-06 17:17:52 +0530)
+
+def require_role(*roles: UserRole):
+    async def role_checker(user: User = Depends(get_current_user)) -> User:
+        if user.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Access denied. Required roles: {[r.value for r in roles]}",
+            )
+        return user
+    return role_checker
+
+
+require_admin = require_role(UserRole.ADMIN)
+require_analyst = require_role(UserRole.ADMIN, UserRole.ANALYST)
