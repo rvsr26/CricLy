@@ -1,0 +1,32 @@
+import json
+import redis.asyncio as aioredis
+from typing import Optional, Any
+from app.core.config import settings
+
+_redis_client: Optional[aioredis.Redis] = None
+
+
+async def get_redis() -> aioredis.Redis:
+    global _redis_client
+    if _redis_client is None:
+        _redis_client = aioredis.from_url(
+            settings.REDIS_URL,
+            encoding="utf-8",
+            decode_responses=True,
+        )
+    return _redis_client
+
+
+async def close_redis():
+    global _redis_client
+    if _redis_client:
+        await _redis_client.close()
+        _redis_client = None
+
+
+class RedisCache:
+    """High-level Redis cache layer for live match state."""
+
+    MATCH_STATE_PREFIX = "match:state:"
+    MATCH_LIVE_PREFIX = "match:live:"
+    PLAYER_STATS_PREFIX = "player:stats:"
