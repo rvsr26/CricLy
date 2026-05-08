@@ -43,3 +43,5 @@ async def consume_match_events():
         await consumer.stop()
 
 # format code in consumers.py with Prettier (2026-05-08 17:22:43 +0530)
+
+# clean up imports in consumers.py (2026-05-08 18:12:03 +0530)
