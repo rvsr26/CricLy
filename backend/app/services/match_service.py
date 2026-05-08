@@ -159,3 +159,5 @@ class MatchService:
                 new_legal = legal_balls + 1
                 match.inn2_overs = round(new_legal // 6 + (new_legal % 6) / 10, 1)
 
+
+# format code in match_service.py with Prettier (2026-05-08 18:49:59 +0530)
