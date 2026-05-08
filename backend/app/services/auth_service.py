@@ -24,3 +24,5 @@ class AuthService:
             raise HTTPException(status_code=400, detail="Email already registered")
 
         user = User(
+
+# add logs to auth_service.py (2026-05-08 18:25:30 +0530)
