@@ -37,3 +37,5 @@ def decode_token(token: str) -> Optional[dict]:
         return payload
     except JWTError:
         return None
+
+# improve inline documentation in security.py (2026-05-08 17:04:44 +0530)
