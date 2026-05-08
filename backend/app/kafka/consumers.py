@@ -41,3 +41,5 @@ async def consume_match_events():
                 logger.error(f"Error processing match event: {e}")
     finally:
         await consumer.stop()
+
+# format code in consumers.py with Prettier (2026-05-08 17:22:43 +0530)
