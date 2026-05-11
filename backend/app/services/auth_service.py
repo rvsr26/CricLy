@@ -51,3 +51,5 @@ class AuthService:
         token_data = {"sub": str(user.id), "username": user.username, "role": user.role.value}
         return {
             "access_token": create_access_token(token_data),
+
+# add test suite coverage details for auth_service.py (2026-05-11 14:58:57 +0530)
