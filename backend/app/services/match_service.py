@@ -159,5 +159,165 @@ class MatchService:
                 new_legal = legal_balls + 1
                 match.inn2_overs = round(new_legal // 6 + (new_legal % 6) / 10, 1)
 
+        over_ball = round(over_number + ball_in_over / 10, 1)
 
-# format code in match_service.py with Prettier (2026-05-08 18:49:59 +0530)
+        ball_event = BallEvent(
+            match_id=data.match_id,
+            innings=innings,
+            over_number=over_number,
+            ball_number=total_balls,
+            over_ball=over_ball,
+            batter_id=data.batter_id or match.striker_id,
+            bowler_id=data.bowler_id or match.current_bowler_id,
+            fielder_id=data.fielder_id,
+            runs_off_bat=data.runs_off_bat,
+            extras=data.extras,
+            total_runs=total_runs_for_ball,
+            event_type=data.event_type,
+            is_wicket=data.is_wicket,
+            wicket_type=data.wicket_type,
+            dismissed_player_id=data.dismissed_player_id,
+            shot_type=data.shot_type,
+            pitch_x=data.pitch_x,
+            pitch_y=data.pitch_y,
+            wagon_x=data.wagon_x,
+            wagon_y=data.wagon_y,
+            score_at_ball=match.inn1_score if innings == 1 else match.inn2_score,
+            wickets_at_ball=match.inn1_wickets if innings == 1 else match.inn2_wickets,
+        )
+        db.add(ball_event)
+        await db.flush()
+        await db.refresh(ball_event)
+
+        # Check innings/match end
+        await MatchService._check_match_state(db, match)
+
+        # Update Redis state
+        state = await MatchService._build_live_state(db, match)
+        await cache.set_match_state(str(data.match_id), state.model_dump())
+
+        # Update over summary in Redis
+        ball_desc = _format_ball_desc(data)
+        await cache.push_to_over_summary(str(data.match_id), innings, over_number, ball_desc)
+
+        # Publish to Kafka (async, non-blocking failure)
+        try:
+            kafka_event = build_ball_event_kafka(str(data.match_id), {
+                **ball_event.__dict__,
+                "timestamp": ball_event.timestamp.isoformat(),
+            })
+            await send_kafka_event(settings.KAFKA_TOPIC_MATCH_EVENTS, kafka_event, key=str(data.match_id))
+        except Exception:
+            pass  # Kafka failure should not break the scoring
+
+        # Broadcast via WebSocket
+        await ws_manager.broadcast_to_match(str(data.match_id), {
+            "type": "BALL_UPDATE",
+            "match_id": str(data.match_id),
+            "data": state.model_dump(),
+            "ball": {
+                "runs": data.runs_off_bat,
+                "extras": data.extras,
+                "is_wicket": data.is_wicket,
+                "event_type": data.event_type.value,
+                "over_ball": over_ball,
+                "description": ball_desc,
+            },
+            "timestamp": datetime.utcnow().isoformat(),
+        })
+
+        return ball_event
+
+    @staticmethod
+    async def undo_last_ball(db: AsyncSession, match_id: UUID, cache: RedisCache) -> dict:
+        """Remove the last ball event and rollback score."""
+        match = await MatchService.get_match(db, match_id)
+
+        result = await db.execute(
+            select(BallEvent)
+            .where(BallEvent.match_id == match_id)
+            .order_by(BallEvent.ball_number.desc())
+            .limit(1)
+        )
+        last_ball = result.scalar_one_or_none()
+        if not last_ball:
+            raise HTTPException(status_code=400, detail="No ball events to undo")
+
+        innings = last_ball.innings
+        if innings == 1:
+            match.inn1_score -= last_ball.total_runs
+            if last_ball.is_wicket:
+                match.inn1_wickets -= 1
+            match.inn1_extras -= last_ball.extras
+            is_legal = last_ball.event_type not in [BallEventType.WIDE, BallEventType.NO_BALL]
+            if is_legal:
+                # Recalculate overs
+                result2 = await db.execute(
+                    select(func.count(BallEvent.id)).where(
+                        and_(
+                            BallEvent.match_id == match_id,
+                            BallEvent.innings == 1,
+                            BallEvent.event_type.notin_([BallEventType.WIDE, BallEventType.NO_BALL]),
+                        )
+                    )
+                )
+                legal = max(0, (result2.scalar() or 1) - 1)
+                match.inn1_overs = round(legal // 6 + (legal % 6) / 10, 1)
+        else:
+            match.inn2_score -= last_ball.total_runs
+            if last_ball.is_wicket:
+                match.inn2_wickets -= 1
+            match.inn2_extras -= last_ball.extras
+
+        await db.delete(last_ball)
+        await db.flush()
+
+        state = await MatchService._build_live_state(db, match)
+        await cache.set_match_state(str(match_id), state.model_dump())
+
+        await ws_manager.broadcast_to_match(str(match_id), {
+            "type": "UNDO_BALL",
+            "match_id": str(match_id),
+            "data": state.model_dump(),
+            "timestamp": datetime.utcnow().isoformat(),
+        })
+
+        return {"message": "Last ball undone successfully", "state": state.model_dump()}
+
+    @staticmethod
+    async def get_scorecard(db: AsyncSession, match_id: UUID) -> dict:
+        match = await MatchService.get_match(db, match_id)
+
+        result = await db.execute(
+            select(BallEvent)
+            .options(selectinload(BallEvent.batter), selectinload(BallEvent.bowler))
+            .where(BallEvent.match_id == match_id)
+            .order_by(BallEvent.ball_number)
+        )
+        balls = result.scalars().all()
+
+        batting_stats: dict = {}
+        bowling_stats: dict = {}
+
+        for ball in balls:
+            innings = ball.innings
+            batter_key = (innings, str(ball.batter_id))
+            bowler_key = (innings, str(ball.bowler_id))
+
+            if batter_key not in batting_stats:
+                batting_stats[batter_key] = {
+                    "innings": innings,
+                    "player_id": str(ball.batter_id),
+                    "player_name": ball.batter.name if ball.batter else "Unknown",
+                    "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "out": False,
+                    "how_out": None, "strike_rate": 0.0,
+                }
+            if ball.event_type not in [BallEventType.WIDE]:
+                batting_stats[batter_key]["balls"] += 1
+            batting_stats[batter_key]["runs"] += ball.runs_off_bat
+            if ball.runs_off_bat == 4:
+                batting_stats[batter_key]["fours"] += 1
+            if ball.runs_off_bat == 6:
+                batting_stats[batter_key]["sixes"] += 1
+            if ball.is_wicket and ball.dismissed_player_id == ball.batter_id:
+                batting_stats[batter_key]["out"] = True
