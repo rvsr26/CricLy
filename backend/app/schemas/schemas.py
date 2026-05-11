@@ -129,3 +129,135 @@ class PlayerUpdate(BaseModel):
 
 # ─── Match Schemas ────────────────────────────────────────────────────────────
 
+class MatchCreate(BaseModel):
+    title: str = Field(..., max_length=200)
+    team1_id: UUID
+    team2_id: UUID
+    venue: Optional[str] = None
+    city: Optional[str] = None
+    format: MatchFormat = MatchFormat.T20
+    start_time: Optional[datetime] = None
+    total_overs: int = 20
+
+
+class MatchOut(BaseModel):
+    id: UUID
+    title: str
+    team1_id: UUID
+    team2_id: UUID
+    venue: Optional[str]
+    city: Optional[str]
+    format: MatchFormat
+    status: MatchStatus
+    start_time: Optional[datetime]
+    toss_winner_id: Optional[UUID]
+    toss_decision: Optional[str]
+    batting_team_id: Optional[UUID]
+    inn1_score: int
+    inn1_wickets: int
+    inn1_overs: float
+    inn1_extras: int
+    inn2_score: int
+    inn2_wickets: int
+    inn2_overs: float
+    inn2_extras: int
+    current_innings: int
+    striker_id: Optional[UUID]
+    non_striker_id: Optional[UUID]
+    current_bowler_id: Optional[UUID]
+    winner_id: Optional[UUID]
+    result_description: Optional[str]
+    target: Optional[int]
+    total_overs: int
+    team1: Optional[TeamOut] = None
+    team2: Optional[TeamOut] = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class MatchUpdate(BaseModel):
+    title: Optional[str] = None
+    venue: Optional[str] = None
+    status: Optional[MatchStatus] = None
+    toss_winner_id: Optional[UUID] = None
+    toss_decision: Optional[str] = None
+    batting_team_id: Optional[UUID] = None
+    striker_id: Optional[UUID] = None
+    non_striker_id: Optional[UUID] = None
+    current_bowler_id: Optional[UUID] = None
+    result_description: Optional[str] = None
+    winner_id: Optional[UUID] = None
+
+
+class StartMatchRequest(BaseModel):
+    toss_winner_id: UUID
+    toss_decision: str  # bat/field
+    batting_team_id: UUID
+    striker_id: UUID
+    non_striker_id: UUID
+    current_bowler_id: UUID
+
+
+# ─── Ball Event Schemas ───────────────────────────────────────────────────────
+
+class BallEventCreate(BaseModel):
+    match_id: UUID
+    innings: int
+    batter_id: Optional[UUID] = None
+    bowler_id: Optional[UUID] = None
+    fielder_id: Optional[UUID] = None
+    runs_off_bat: int = Field(default=0, ge=0, le=6)
+    extras: int = Field(default=0, ge=0)
+    event_type: BallEventType = BallEventType.NORMAL
+    is_wicket: bool = False
+    wicket_type: Optional[WicketType] = None
+    dismissed_player_id: Optional[UUID] = None
+    shot_type: Optional[str] = None
+    pitch_x: Optional[float] = None
+    pitch_y: Optional[float] = None
+    wagon_x: Optional[float] = None
+    wagon_y: Optional[float] = None
+
+
+class BallEventOut(BaseModel):
+    id: UUID
+    match_id: UUID
+    innings: int
+    over_number: int
+    ball_number: int
+    over_ball: float
+    batter_id: Optional[UUID]
+    bowler_id: Optional[UUID]
+    runs_off_bat: int
+    extras: int
+    total_runs: int
+    event_type: BallEventType
+    is_wicket: bool
+    wicket_type: Optional[WicketType]
+    dismissed_player_id: Optional[UUID]
+    shot_type: Optional[str]
+    score_at_ball: int
+    wickets_at_ball: int
+    timestamp: datetime
+
+    model_config = {"from_attributes": True}
+
+
+# ─── Commentary Schemas ───────────────────────────────────────────────────────
+
+class CommentaryCreate(BaseModel):
+    match_id: UUID
+    ball_event_id: Optional[UUID] = None
+    over_ball: Optional[float] = None
+    text: str = Field(..., min_length=1, max_length=2000)
+    is_ai_generated: bool = False
+    commentary_type: str = "ball"
+
+
+class CommentaryOut(BaseModel):
+    id: UUID
+    match_id: UUID
+    ball_event_id: Optional[UUID]
+    over_ball: Optional[float]
