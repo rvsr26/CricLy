@@ -27,3 +27,32 @@ async def get_kafka_producer() -> AIOKafkaProducer:
 
 
 async def close_kafka_producer():
+    global _producer
+    if _producer:
+        await _producer.stop()
+        _producer = None
+        logger.info("Kafka producer stopped")
+
+
+async def send_kafka_event(topic: str, event: dict, key: Optional[str] = None, max_retries: int = 3):
+    """Send an event to a Kafka topic with retry logic."""
+    last_exception = None
+    for attempt in range(max_retries):
+        try:
+            producer = await get_kafka_producer()
+            # Send and wait for delivery report
+            metadata = await producer.send_and_wait(topic, value=event, key=key)
+            logger.debug(f"Sent event to {topic} [Partition: {metadata.partition}, Offset: {metadata.offset}]")
+            return
+        except Exception as e:
+            last_exception = e
+            logger.warning(f"Kafka send attempt {attempt + 1}/{max_retries} failed for {topic}: {e}")
+            await asyncio.sleep(1 * (attempt + 1))  # Exponential backoff
+
+    logger.error(f"Failed to send Kafka event to {topic} after {max_retries} attempts: {last_exception}")
+    # Here we could implement a dead-letter save to DB
+    await log_failed_event(topic, event, str(last_exception))
+    raise last_exception
+
+
+async def log_failed_event(topic: str, event: dict, error: str):
