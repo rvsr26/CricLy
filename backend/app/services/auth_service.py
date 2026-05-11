@@ -24,5 +24,30 @@ class AuthService:
             raise HTTPException(status_code=400, detail="Email already registered")
 
         user = User(
+            username=data.username,
+            email=data.email,
+            hashed_password=get_password_hash(data.password),
+            full_name=data.full_name,
+            role=data.role,
+        )
+        db.add(user)
+        await db.flush()
+        await db.refresh(user)
+        return user
 
-# add logs to auth_service.py (2026-05-08 18:25:30 +0530)
+    @staticmethod
+    async def login(db: AsyncSession, username: str, password: str) -> dict:
+        result = await db.execute(select(User).where(User.username == username))
+        user = result.scalar_one_or_none()
+
+        if not user or not verify_password(password, user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid username or password",
+            )
+        if not user.is_active:
+            raise HTTPException(status_code=400, detail="Account is disabled")
+
+        token_data = {"sub": str(user.id), "username": user.username, "role": user.role.value}
+        return {
+            "access_token": create_access_token(token_data),
