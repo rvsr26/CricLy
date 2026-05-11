@@ -41,7 +41,47 @@ async def consume_match_events():
                 logger.error(f"Error processing match event: {e}")
     finally:
         await consumer.stop()
+        logger.info("Match events consumer stopped")
 
-# format code in consumers.py with Prettier (2026-05-08 17:22:43 +0530)
 
-# clean up imports in consumers.py (2026-05-08 18:12:03 +0530)
+async def consume_prediction_events():
+    """Consumer for prediction-events — stores latest prediction in Redis."""
+    consumer = AIOKafkaConsumer(
+        settings.KAFKA_TOPIC_PREDICTION_EVENTS,
+        bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
+        group_id="prediction-state-group",
+        value_deserializer=lambda v: json.loads(v.decode("utf-8")),
+        auto_offset_reset="latest",
+        enable_auto_commit=True,
+    )
+    await consumer.start()
+    logger.info("Prediction events consumer started")
+    try:
+        async for msg in consumer:
+            event = msg.value
+            match_id = event.get("match_id")
+            if not match_id:
+                continue
+            try:
+                cache = await get_redis_cache()
+                await cache.set_win_probability(
+                    match_id,
+                    event.get("team1_win_prob", 0.5),
+                    event.get("team2_win_prob", 0.5),
+                )
+            except Exception as e:
+                logger.error(f"Error processing prediction event: {e}")
+    finally:
+        await consumer.stop()
+
+
+async def consume_commentary_events():
+    """Consumer for commentary-events — logs commentary."""
+    consumer = AIOKafkaConsumer(
+        settings.KAFKA_TOPIC_COMMENTARY_EVENTS,
+        bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
+        group_id="commentary-state-group",
+        value_deserializer=lambda v: json.loads(v.decode("utf-8")),
+        auto_offset_reset="latest",
+        enable_auto_commit=True,
+    )
