@@ -24,3 +24,30 @@ class ReplayEngine:
         Replay an entire match ball-by-ball.
         """
         self.is_replaying = True
+        logger.info(f"Starting replay for match {match_id}")
+
+        # Fetch all events for the match, ordered by timestamp
+        query = select(BallEvent).where(BallEvent.match_id == match_id).order_by(BallEvent.timestamp)
+        result = await self.db.execute(query)
+        events = result.scalars().all()
+
+        if not events:
+            logger.warning(f"No events found for match {match_id}")
+            self.is_replaying = False
+            return
+
+        for i, event in enumerate(events):
+            if not self.is_replaying:
+                break
+
+            # 1. Broadcast to WebSockets
+            payload = {
+                "type": "REPLAY_BALL",
+                "match_id": str(match_id),
+                "event_index": i,
+                "total_events": len(events),
+                "data": self._serialize_event(event)
+            }
+            await manager.broadcast_to_match(str(match_id), payload)
+
+            # 2. (Optional) Re-publish to Kafka for analytics reprocessing
