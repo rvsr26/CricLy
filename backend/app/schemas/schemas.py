@@ -261,3 +261,116 @@ class CommentaryOut(BaseModel):
     match_id: UUID
     ball_event_id: Optional[UUID]
     over_ball: Optional[float]
+    text: str
+    is_ai_generated: bool
+    commentary_type: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+# ─── Prediction Schemas ───────────────────────────────────────────────────────
+
+class PredictionOut(BaseModel):
+    id: UUID
+    match_id: UUID
+    team1_win_prob: float
+    team2_win_prob: float
+    score: int
+    wickets: int
+    overs: float
+    target: Optional[int]
+    current_rr: Optional[float]
+    required_rr: Optional[float]
+    model_version: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+# ─── Live State Schema (Redis) ────────────────────────────────────────────────
+
+class LiveMatchState(BaseModel):
+    match_id: str
+    status: str
+    innings: int
+    score: int
+    wickets: int
+    overs: float
+    extras: int
+    target: Optional[int] = None
+    required_runs: Optional[int] = None
+    required_rr: Optional[float] = None
+    current_rr: Optional[float] = None
+    team1_win_prob: float = 0.5
+    team2_win_prob: float = 0.5
+    striker_name: Optional[str] = None
+    striker_runs: int = 0
+    striker_balls: int = 0
+    non_striker_name: Optional[str] = None
+    non_striker_runs: int = 0
+    non_striker_balls: int = 0
+    bowler_name: Optional[str] = None
+    bowler_wickets: int = 0
+    bowler_runs: int = 0
+    bowler_overs: float = 0.0
+    last_ball: Optional[str] = None
+    over_summary: List[str] = []
+    last_commentary: Optional[str] = None
+
+
+# ─── Analytics Schemas ────────────────────────────────────────────────────────
+
+class BatterAnalytics(BaseModel):
+    player_id: UUID
+    player_name: str
+    matches: int
+    runs: int
+    balls: int
+    fours: int
+    sixes: int
+    fifties: int
+    hundreds: int
+    average: float
+    strike_rate: float
+    boundary_pct: float
+    dot_ball_pct: float
+
+
+class BowlerAnalytics(BaseModel):
+    player_id: UUID
+    player_name: str
+    matches: int
+    overs: float
+    runs: int
+    wickets: int
+    economy: float
+    average: float
+    strike_rate: float
+    best_bowling: str
+
+
+class MatchScorecardOut(BaseModel):
+    match: MatchOut
+    batting_scorecard: List[dict]
+    bowling_scorecard: List[dict]
+    fall_of_wickets: List[dict]
+
+
+# ─── WebSocket Message Schemas ────────────────────────────────────────────────
+
+class WSMessage(BaseModel):
+    type: str  # BALL_UPDATE | SCORE_UPDATE | COMMENTARY | PREDICTION | MATCH_END
+    match_id: str
+    data: dict
+    timestamp: str
+
+
+# ─── Pagination ───────────────────────────────────────────────────────────────
+
+class PaginatedResponse(BaseModel):
+    items: List
+    total: int
+    page: int
+    size: int
+    pages: int
