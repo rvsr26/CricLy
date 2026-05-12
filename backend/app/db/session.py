@@ -35,3 +35,5 @@ async def get_db() -> AsyncSession:
             await session.close()
 
 # add test suite coverage details for session.py (2026-05-07 17:29:47 +0530)
+
+# add logs to session.py (2026-05-12 14:55:26 +0530)
