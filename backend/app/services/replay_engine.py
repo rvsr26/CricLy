@@ -51,3 +51,27 @@ class ReplayEngine:
             await manager.broadcast_to_match(str(match_id), payload)
 
             # 2. (Optional) Re-publish to Kafka for analytics reprocessing
+            # kafka_event = build_ball_event_kafka(str(match_id), self._serialize_event(event))
+            # await send_kafka_event("match_replay", kafka_event)
+
+            # Delay between balls (default 2 seconds / multiplier)
+            delay = 2.0 / speed_multiplier
+            await asyncio.sleep(delay)
+
+        self.is_replaying = False
+        logger.info(f"Replay completed for match {match_id}")
+
+    def stop_replay(self):
+        self.is_replaying = False
+
+    def _serialize_event(self, event: BallEvent) -> dict:
+        return {
+            "innings": event.innings,
+            "over_ball": event.over_ball,
+            "runs": event.total_runs,
+            "is_wicket": event.is_wicket,
+            "event_type": event.event_type.value,
+            "score_at_ball": event.score_at_ball,
+            "wickets_at_ball": event.wickets_at_ball,
+            "timestamp": event.timestamp.isoformat() if event.timestamp else None
+        }
