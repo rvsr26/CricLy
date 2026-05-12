@@ -39,3 +39,5 @@ def metrics_middleware(app):
     @app.get("/metrics")
     async def metrics():
         return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+# add test suite coverage details for metrics.py (2026-05-12 13:28:17 +0530)
