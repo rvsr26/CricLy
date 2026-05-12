@@ -51,5 +51,26 @@ class AuthService:
         token_data = {"sub": str(user.id), "username": user.username, "role": user.role.value}
         return {
             "access_token": create_access_token(token_data),
+            "refresh_token": create_refresh_token(token_data),
+            "token_type": "bearer",
+            "user": UserOut.model_validate(user),
+        }
 
-# add test suite coverage details for auth_service.py (2026-05-11 14:58:57 +0530)
+    @staticmethod
+    async def refresh(db: AsyncSession, refresh_token: str) -> dict:
+        payload = decode_token(refresh_token)
+        if not payload or payload.get("type") != "refresh":
+            raise HTTPException(status_code=401, detail="Invalid refresh token")
+
+        result = await db.execute(select(User).where(User.id == payload["sub"]))
+        user = result.scalar_one_or_none()
+        if not user or not user.is_active:
+            raise HTTPException(status_code=401, detail="User not found")
+
+        token_data = {"sub": str(user.id), "username": user.username, "role": user.role.value}
+        return {
+            "access_token": create_access_token(token_data),
+            "refresh_token": create_refresh_token(token_data),
+            "token_type": "bearer",
+            "user": UserOut.model_validate(user),
+        }
