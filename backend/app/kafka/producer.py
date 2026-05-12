@@ -56,3 +56,28 @@ async def send_kafka_event(topic: str, event: dict, key: Optional[str] = None, m
 
 
 async def log_failed_event(topic: str, event: dict, error: str):
+    """Log failed events for manual recovery or background retry."""
+    # In a real app, save to a 'failed_events' table in Postgres
+    logger.critical(f"DEAD LETTER EVENT: Topic={topic}, Error={error}, Payload={event}")
+
+
+def build_ball_event_kafka(match_id: str, ball_data: dict) -> dict:
+    """Build a standardized ball event for Kafka."""
+    return {
+        "event_type": "BALL_DELIVERY",
+        "match_id": match_id,
+        "innings": ball_data.get("innings"),
+        "over": ball_data.get("over_ball"),
+        "batter": ball_data.get("batter_name"),
+        "bowler": ball_data.get("bowler_name"),
+        "runs": ball_data.get("runs_off_bat", 0),
+        "extras": ball_data.get("extras", 0),
+        "total_runs": ball_data.get("total_runs", 0),
+        "is_wicket": ball_data.get("is_wicket", False),
+        "wicket_type": ball_data.get("wicket_type"),
+        "event_subtype": ball_data.get("event_type", "normal"),
+        "shot_type": ball_data.get("shot_type"),
+        "score_at_ball": ball_data.get("score_at_ball", 0),
+        "wickets_at_ball": ball_data.get("wickets_at_ball", 0),
+        "timestamp": ball_data.get("timestamp"),
+    }
