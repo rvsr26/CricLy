@@ -85,3 +85,41 @@ async def consume_commentary_events():
         auto_offset_reset="latest",
         enable_auto_commit=True,
     )
+    await consumer.start()
+    logger.info("Commentary events consumer started")
+    try:
+        async for msg in consumer:
+            event = msg.value
+            match_id = event.get("match_id")
+            if match_id and event.get("commentary"):
+                cache = await get_redis_cache()
+                state = await cache.get_match_state(match_id) or {}
+                state["last_commentary"] = event["commentary"]
+                await cache.set_match_state(match_id, state)
+    finally:
+        await consumer.stop()
+
+
+def _describe_ball(event: dict) -> str:
+    runs = event.get("runs", 0)
+    is_wicket = event.get("is_wicket", False)
+    event_subtype = event.get("event_subtype", "normal")
+
+    if is_wicket:
+        return "W"
+    if event_subtype == "wide":
+        return "Wd"
+    if event_subtype == "no_ball":
+        return f"Nb+{runs}"
+    return str(runs)
+
+
+async def start_all_consumers():
+    """Start all consumers as background tasks."""
+    tasks = [
+        asyncio.create_task(consume_match_events()),
+        asyncio.create_task(consume_prediction_events()),
+        asyncio.create_task(consume_commentary_events()),
+    ]
+    logger.info("All Kafka consumers started")
+    return tasks
