@@ -38,3 +38,21 @@ class MatchReadModel:
             "id": str(match.id),
             "title": match.title,
             "status": match.status.value,
+            "score": {
+                "inn1": {"runs": match.inn1_score, "wickets": match.inn1_wickets, "overs": match.inn1_overs},
+                "inn2": {"runs": match.inn2_score, "wickets": match.inn2_wickets, "overs": match.inn2_overs},
+            },
+            "current_innings": match.current_innings,
+            "last_updated": match.updated_at.isoformat() if match.updated_at else None
+        }
+
+# Command Handlers (Conceptual)
+async def handle_score_update_command(match_id: UUID, new_score_data: dict):
+    """
+    Example of a CQRS Command Handler.
+    1. Updates Postgres (Write Model)
+    2. Invalidates/Updates Redis (Read Model)
+    3. Triggers WebSockets/Kafka
+    """
+    # Logic moved here from services/match_service.py in a full CQRS refactor
+    pass
