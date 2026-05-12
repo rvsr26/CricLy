@@ -321,3 +321,142 @@ class MatchService:
                 batting_stats[batter_key]["sixes"] += 1
             if ball.is_wicket and ball.dismissed_player_id == ball.batter_id:
                 batting_stats[batter_key]["out"] = True
+                batting_stats[batter_key]["how_out"] = ball.wicket_type.value if ball.wicket_type else "out"
+
+            if bowler_key not in bowling_stats and ball.bowler_id:
+                bowling_stats[bowler_key] = {
+                    "innings": innings,
+                    "player_id": str(ball.bowler_id),
+                    "player_name": ball.bowler.name if ball.bowler else "Unknown",
+                    "overs": 0.0, "runs": 0, "wickets": 0, "wides": 0, "no_balls": 0,
+                    "economy": 0.0, "_legal_balls": 0,
+                }
+            if ball.bowler_id:
+                bs = bowling_stats[bowler_key]
+                bs["runs"] += ball.total_runs
+                if ball.is_wicket:
+                    bs["wickets"] += 1
+                if ball.event_type == BallEventType.WIDE:
+                    bs["wides"] += 1
+                elif ball.event_type == BallEventType.NO_BALL:
+                    bs["no_balls"] += 1
+                else:
+                    bs["_legal_balls"] += 1
+                legal = bs["_legal_balls"]
+                bs["overs"] = round(legal // 6 + (legal % 6) / 10, 1)
+                bs["economy"] = round(bs["runs"] / (legal / 6), 2) if legal > 0 else 0.0
+
+        # Compute strike rates
+        for stats in batting_stats.values():
+            balls = stats["balls"]
+            stats["strike_rate"] = round((stats["runs"] / balls) * 100, 2) if balls > 0 else 0.0
+
+        return {
+            "match": match,
+            "batting": list(batting_stats.values()),
+            "bowling": list(bowling_stats.values()),
+        }
+
+    @staticmethod
+    async def _build_live_state(db: AsyncSession, match: Match) -> LiveMatchState:
+        inn = match.current_innings
+        score = match.inn1_score if inn == 1 else match.inn2_score
+        wickets = match.inn1_wickets if inn == 1 else match.inn2_wickets
+        overs = match.inn1_overs if inn == 1 else match.inn2_overs
+        extras = match.inn1_extras if inn == 1 else match.inn2_extras
+
+        target = match.target
+        required_runs = None
+        required_rr = None
+        current_rr = None
+
+        if overs > 0:
+            overs_decimal = int(overs) + (overs % 1) * 10 / 6
+            current_rr = round(score / overs_decimal, 2) if overs_decimal > 0 else 0.0
+
+        if inn == 2 and target:
+            required_runs = target - score
+            overs_remaining = match.total_overs - (int(overs) + (overs % 1) * 10 / 6)
+            required_rr = round(required_runs / overs_remaining, 2) if overs_remaining > 0 else 0.0
+
+        # Fetch player names
+        async def get_player_name(pid):
+            if not pid:
+                return None
+            r = await db.execute(select(Player.name).where(Player.id == pid))
+            return r.scalar_one_or_none()
+
+        striker_name = await get_player_name(match.striker_id)
+        non_striker_name = await get_player_name(match.non_striker_id)
+        bowler_name = await get_player_name(match.current_bowler_id)
+
+        return LiveMatchState(
+            match_id=str(match.id),
+            status=match.status.value,
+            innings=inn,
+            score=score,
+            wickets=wickets,
+            overs=overs,
+            extras=extras,
+            target=target,
+            required_runs=required_runs,
+            required_rr=required_rr,
+            current_rr=current_rr,
+            striker_name=striker_name,
+            non_striker_name=non_striker_name,
+            bowler_name=bowler_name,
+        )
+
+    @staticmethod
+    async def _check_match_state(db: AsyncSession, match: Match):
+        """Check if innings or match should end."""
+        total_overs = match.total_overs
+        max_wickets = 10
+
+        inn = match.current_innings
+        if inn == 1:
+            score = match.inn1_score
+            wickets = match.inn1_wickets
+            overs = match.inn1_overs
+        else:
+            score = match.inn2_score
+            wickets = match.inn2_wickets
+            overs = match.inn2_overs
+
+        overs_done = int(overs) + round(overs % 1 * 10) / 6
+        inn_over = round(overs_done, 2)
+
+        end_innings = (
+            wickets >= max_wickets
+            or inn_over >= total_overs
+            or (inn == 2 and match.target and score >= match.target)
+        )
+
+        if end_innings and inn == 1:
+            match.current_innings = 2
+            match.target = match.inn1_score + 1
+        elif end_innings and inn == 2:
+            match.status = MatchStatus.COMPLETED
+            if match.target and score >= match.target:
+                match.winner_id = match.batting_team_id
+                runs_diff = score - (match.target - 1)
+                match.result_description = f"Won by {10 - wickets} wickets"
+            else:
+                # Team 1 wins (bowling team)
+                team1_id = match.team1_id
+                team2_id = match.team2_id
+                batting_tid = match.batting_team_id
+                match.winner_id = team2_id if batting_tid == team1_id else team1_id
+                match.result_description = f"Won by {match.target - 1 - score} runs"
+
+
+def _format_ball_desc(data: BallEventCreate) -> str:
+    if data.is_wicket:
+        return "W"
+    if data.event_type == BallEventType.WIDE:
+        return "Wd"
+    if data.event_type == BallEventType.NO_BALL:
+        return f"Nb+{data.runs_off_bat}"
+    if data.event_type == BallEventType.LEG_BYE:
+        return f"Lb{data.extras}"
+    return str(data.runs_off_bat)
