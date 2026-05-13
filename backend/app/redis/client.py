@@ -90,3 +90,5 @@ class RedisCache:
 async def get_redis_cache() -> RedisCache:
     redis = await get_redis()
     return RedisCache(redis)
+
+# add test suite coverage details for client.py (2026-05-13 18:04:39 +0530)
