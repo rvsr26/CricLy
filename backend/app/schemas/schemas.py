@@ -374,3 +374,5 @@ class PaginatedResponse(BaseModel):
     page: int
     size: int
     pages: int
+
+# improve inline documentation in schemas.py (2026-05-13 18:13:54 +0530)
