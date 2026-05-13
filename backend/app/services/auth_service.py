@@ -74,3 +74,5 @@ class AuthService:
             "token_type": "bearer",
             "user": UserOut.model_validate(user),
         }
+
+# add logs to auth_service.py (2026-05-13 18:29:15 +0530)
