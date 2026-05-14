@@ -18,3 +18,24 @@ async def create_team(data: TeamCreate, db: AsyncSession = Depends(get_db), _=De
     db.add(team)
     await db.commit()
     await db.refresh(team)
+    return team
+
+@router.get("", response_model=List[TeamOut])
+async def list_teams(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Team).order_by(Team.name))
+    return result.scalars().all()
+
+@router.get("/{team_id}", response_model=TeamOut)
+async def get_team(team_id: UUID, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Team).where(Team.id == team_id))
+    team = result.scalar_one_or_none()
+    if not team:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Team not found")
+    return team
+
+# --- Player Endpoints ---
+
+@router.post("/players", response_model=PlayerOut, status_code=status.HTTP_201_CREATED)
+async def create_player(data: PlayerCreate, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
+    player = Player(**data.model_dump())
