@@ -17,3 +17,5 @@ class APIKey(Base):
     last_used_at: Mapped[datetime] = mapped_column(DateTime, nullable=True)
 
     user = relationship("User")
+
+# improve inline documentation in api_key_model.py (2026-05-14 14:46:42 +0530)
