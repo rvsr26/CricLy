@@ -25,3 +25,30 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
+    description="Enterprise Real-Time Cricket Analytics Platform",
+)
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# Metrics Middleware
+metrics_middleware(app)
+
+# CORS Middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Include Routers
+app.include_router(auth.router, prefix="/api/v1")
+app.include_router(teams.router, prefix="/api/v1")
+app.include_router(matches.router, prefix="/api/v1")
+app.include_router(analytics.router, prefix="/api/v1")
+
+@app.on_event("startup")
+async def startup_event():
+    logger.info("Starting up CricPulse AI Backend...")
