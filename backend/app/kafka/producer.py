@@ -83,3 +83,5 @@ def build_ball_event_kafka(match_id: str, ball_data: dict) -> dict:
     }
 
 # improve inline documentation in producer.py (2026-05-12 15:26:04 +0530)
+
+# add logs to producer.py (2026-05-14 17:03:23 +0530)
