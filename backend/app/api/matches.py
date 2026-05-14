@@ -29,3 +29,34 @@ async def list_matches(
     items, total = await MatchService.list_matches(db, status, page, size)
     return {
         "items": items,
+        "total": total,
+        "page": page,
+        "size": size,
+        "pages": (total + size - 1) // size
+    }
+
+@router.get("/{match_id}", response_model=MatchOut)
+async def get_match(match_id: UUID, db: AsyncSession = Depends(get_db)):
+    return await MatchService.get_match(db, match_id)
+
+@router.post("/{match_id}/start", response_model=MatchOut)
+async def start_match(
+    match_id: UUID,
+    data: StartMatchRequest,
+    db: AsyncSession = Depends(get_db),
+    cache: RedisCache = Depends(get_redis_cache),
+    _=Depends(require_admin)
+):
+    return await MatchService.start_match(db, match_id, data, cache)
+
+@router.post("/{match_id}/ball", response_model=BallEventOut)
+async def add_ball(
+    match_id: UUID,
+    data: BallEventCreate,
+    db: AsyncSession = Depends(get_db),
+    cache: RedisCache = Depends(get_redis_cache),
+    _=Depends(require_analyst)
+):
+    if data.match_id != match_id:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=400, detail="Match ID mismatch")
