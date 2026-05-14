@@ -25,3 +25,31 @@ class ConnectionManager:
 
     async def disconnect(self, match_id: str, websocket: WebSocket):
         async with self._lock:
+            if match_id in self._rooms:
+                self._rooms[match_id].discard(websocket)
+                if not self._rooms[match_id]:
+                    del self._rooms[match_id]
+        logger.info(f"WebSocket disconnected from match {match_id}")
+
+    async def broadcast_to_match(self, match_id: str, message: dict):
+        """Broadcast message to all clients watching a specific match."""
+        if match_id not in self._rooms:
+            return
+        payload = json.dumps(message)
+        dead_connections = set()
+
+        async with self._lock:
+            connections = set(self._rooms.get(match_id, []))
+
+        for ws in connections:
+            try:
+                await ws.send_text(payload)
+            except Exception:
+                dead_connections.add(ws)
+
+        if dead_connections:
+            async with self._lock:
+                if match_id in self._rooms:
+                    self._rooms[match_id] -= dead_connections
+
+    async def broadcast_global(self, message: dict):
