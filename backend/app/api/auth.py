@@ -6,3 +6,12 @@ from app.services.auth_service import AuthService
 from app.core.dependencies import get_current_user
 from app.db.models import User
 
+router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+@router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+async def register(data: UserCreate, db: AsyncSession = Depends(get_db)):
+    return await AuthService.register(db, data)
+
+@router.post("/login", response_model=TokenResponse)
+async def login(data: UserLogin, db: AsyncSession = Depends(get_db)):
+    return await AuthService.login(db, data.username, data.password)
