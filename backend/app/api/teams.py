@@ -39,3 +39,21 @@ async def get_team(team_id: UUID, db: AsyncSession = Depends(get_db)):
 @router.post("/players", response_model=PlayerOut, status_code=status.HTTP_201_CREATED)
 async def create_player(data: PlayerCreate, db: AsyncSession = Depends(get_db), _=Depends(require_admin)):
     player = Player(**data.model_dump())
+    db.add(player)
+    await db.commit()
+    await db.refresh(player)
+    return player
+
+@router.get("/players/{player_id}", response_model=PlayerOut)
+async def get_player(player_id: UUID, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Player).where(Player.id == player_id))
+    player = result.scalar_one_or_none()
+    if not player:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Player not found")
+    return player
+
+@router.get("/players/team/{team_id}", response_model=List[PlayerOut])
+async def get_team_players(team_id: UUID, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Player).where(Player.team_id == team_id).order_by(Player.name))
+    return result.scalars().all()
