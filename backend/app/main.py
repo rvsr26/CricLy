@@ -52,3 +52,27 @@ app.include_router(analytics.router, prefix="/api/v1")
 @app.on_event("startup")
 async def startup_event():
     logger.info("Starting up CricPulse AI Backend...")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    # Start Kafka consumers in background
+    app.state.kafka_tasks = await start_all_consumers()
+    logger.info("Backend startup complete.")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    logger.info("Shutting down CricPulse AI Backend...")
+    await close_redis()
+    await close_kafka_producer()
+    if hasattr(app.state, 'kafka_tasks'):
+        for task in app.state.kafka_tasks:
+            task.cancel()
+        await asyncio.gather(*app.state.kafka_tasks, return_exceptions=True)
+    logger.info("Shutdown complete.")
+
+@app.get("/")
+async def root():
+    return {"app": settings.APP_NAME, "status": "healthy"}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
