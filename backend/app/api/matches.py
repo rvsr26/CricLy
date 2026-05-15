@@ -60,3 +60,31 @@ async def add_ball(
     if data.match_id != match_id:
         from fastapi import HTTPException
         raise HTTPException(status_code=400, detail="Match ID mismatch")
+    return await MatchService.add_ball_event(db, data, cache)
+
+@router.post("/{match_id}/undo")
+async def undo_ball(
+    match_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    cache: RedisCache = Depends(get_redis_cache),
+    _=Depends(require_analyst)
+):
+    return await MatchService.undo_last_ball(db, match_id, cache)
+
+@router.get("/{match_id}/live", response_model=LiveMatchState)
+async def get_live_state(match_id: UUID, cache: RedisCache = Depends(get_redis_cache)):
+    state = await cache.get_match_state(str(match_id))
+    if not state:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Live state not found for this match")
+    return state
+
+@router.websocket("/ws/{match_id}")
+async def match_websocket(match_id: str, websocket: WebSocket):
+    await ws_manager.connect(match_id, websocket)
+    try:
+        while True:
+            # Keep connection alive, though mainly server-to-client
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        await ws_manager.disconnect(match_id, websocket)
