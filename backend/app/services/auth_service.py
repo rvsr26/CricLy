@@ -76,3 +76,5 @@ class AuthService:
         }
 
 # add logs to auth_service.py (2026-05-13 18:29:15 +0530)
+
+# format code in auth_service.py with Prettier (2026-05-15 18:07:51 +0530)
