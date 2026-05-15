@@ -12,3 +12,10 @@ async def get_match_scorecard(match_id: UUID, db: AsyncSession = Depends(get_db)
 
 @router.get("/match/{match_id}/wagon-wheel")
 async def get_wagon_wheel(match_id: UUID, db: AsyncSession = Depends(get_db)):
+    # Placeholder for more complex analytics query
+    return {"message": "Wagon wheel data endpoint"}
+
+@router.get("/match/{match_id}/worm")
+async def get_worm_graph(match_id: UUID, db: AsyncSession = Depends(get_db)):
+    # Placeholder for worm graph data
+    return {"message": "Worm graph data endpoint"}
