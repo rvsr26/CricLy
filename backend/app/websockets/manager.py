@@ -53,3 +53,27 @@ class ConnectionManager:
                     self._rooms[match_id] -= dead_connections
 
     async def broadcast_global(self, message: dict):
+        """Broadcast to ALL connected clients (for live scores on home page)."""
+        payload = json.dumps(message)
+        all_ws = set()
+        async with self._lock:
+            for ws_set in self._rooms.values():
+                all_ws.update(ws_set)
+        for ws in all_ws:
+            try:
+                await ws.send_text(payload)
+            except Exception:
+                pass
+
+    def _room_size(self, match_id: str) -> int:
+        return len(self._rooms.get(match_id, []))
+
+    def get_stats(self) -> dict:
+        return {
+            "total_connections": sum(len(v) for v in self._rooms.values()),
+            "active_rooms": len(self._rooms),
+            "rooms": {k: len(v) for k, v in self._rooms.items()},
+        }
+
+
+ws_manager = ConnectionManager()
