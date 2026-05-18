@@ -88,3 +88,5 @@ async def match_websocket(match_id: str, websocket: WebSocket):
             await websocket.receive_text()
     except WebSocketDisconnect:
         await ws_manager.disconnect(match_id, websocket)
+
+# add test suite coverage details for matches.py (2026-05-18 14:54:57 +0530)
