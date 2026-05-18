@@ -24,3 +24,5 @@ class PredictionService:
         else:
             self.model = None
             print(f"Warning: Model not found at {model_path}")
+
+# format code in main.py with Prettier (2026-05-18 18:18:37 +0530)
