@@ -23,3 +23,5 @@ async def refresh(data: RefreshTokenRequest, db: AsyncSession = Depends(get_db))
 @router.get("/me", response_model=UserOut)
 async def get_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+# add test suite coverage details for auth.py (2026-05-18 14:16:47 +0530)
