@@ -25,4 +25,29 @@ class PredictionService:
             self.model = None
             print(f"Warning: Model not found at {model_path}")
 
-# format code in main.py with Prettier (2026-05-18 18:18:37 +0530)
+    def predict(self, data: PredictionInput) -> PredictionOutput:
+        if not self.model:
+            # Fallback if model not loaded
+            return PredictionOutput(team1_win_prob=0.5, team2_win_prob=0.5)
+        
+        crr = data.score / data.overs if data.overs > 0 else 0
+        required_rr = 0
+        if data.is_chase and data.target:
+            overs_left = 20 - data.overs
+            required_rr = (data.target - data.score) / overs_left if overs_left > 0 else 100
+        
+        features = pd.DataFrame([[
+            data.score, data.wickets, data.overs, data.target, crr, required_rr, data.is_chase
+        ]], columns=['score', 'wickets', 'overs', 'target', 'crr', 'required_rr', 'is_chase'])
+        
+        # XGBoost predict_proba returns [prob_loss, prob_win]
+        probs = self.model.predict_proba(features)[0]
+        win_prob = float(probs[1])
+        
+        # If is_chase = 1, win_prob is for the chasing team (team 2)
+        if data.is_chase:
+            return PredictionOutput(team1_win_prob=1 - win_prob, team2_win_prob=win_prob)
+        else:
+            # If is_chase = 0, win_prob is for batting team (team 1)
+            return PredictionOutput(team1_win_prob=win_prob, team2_win_prob=1 - win_prob)
+
