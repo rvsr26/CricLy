@@ -39,3 +39,5 @@ async def get_db() -> AsyncSession:
 # add logs to session.py (2026-05-12 14:55:26 +0530)
 
 # clean up imports in session.py (2026-05-14 16:09:35 +0530)
+
+# add test suite coverage details for session.py (2026-05-19 17:13:54 +0530)
