@@ -17,3 +17,23 @@ class CricketChatbot:
                 persist_directory=persist_directory,
                 embedding_function=self.embeddings
             )
+            self._init_qa_chain()
+
+    def _init_qa_chain(self):
+        llm = ChatOpenAI(model="gpt-3.5-turbo", api_key=self.api_key)
+        self.qa_chain = RetrievalQA.from_chain_type(
+            llm=llm,
+            chain_type="stuff",
+            retriever=self.vector_db.as_retriever(),
+            return_source_documents=True
+        )
+
+    def ask(self, query: str) -> str:
+        if not self.qa_chain:
+            return "Chatbot is not initialized with OpenAI API Key."
+        
+        result = self.qa_chain.invoke({"query": query})
+        return result["result"]
+
+    def add_knowledge(self, text: str):
+        """Add new cricket facts or data to the vector store."""
