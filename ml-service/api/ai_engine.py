@@ -20,3 +20,25 @@ class MatchInsightsEngine:
         Match: {match_state.get('match_id')}
         Current Score: {match_state.get('score')}/{match_state.get('wickets')}
         Overs: {match_state.get('overs')}
+        Win Prob Team 1: {match_state.get('team1_win_prob')}
+        Win Prob Team 2: {match_state.get('team2_win_prob')}
+        Events in Last Over: {last_over_events}
+        """
+
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", "You are a senior cricket data scientist. Analyze the provided over data and match state. Generate a one-sentence high-impact insight regarding the shift in momentum or win probability. Be specific and data-driven."),
+            ("user", f"Match State: {context}")
+        ])
+
+        chain = prompt | self.llm | StrOutputParser()
+        try:
+            return await chain.ainvoke({})
+        except Exception:
+            return "Momentum shift detected in the last over."
+
+class FantasyCricketAI:
+    def __init__(self, api_key: str = None):
+        self.api_key = api_key or os.getenv("OPENAI_API_KEY")
+        if self.api_key:
+            self.llm = ChatOpenAI(model="gpt-4", api_key=self.api_key)
+        else:
