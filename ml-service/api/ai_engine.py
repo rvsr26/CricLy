@@ -42,3 +42,23 @@ class FantasyCricketAI:
         if self.api_key:
             self.llm = ChatOpenAI(model="gpt-4", api_key=self.api_key)
         else:
+            self.llm = None
+
+    async def suggest_picks(self, players_performance: List[dict]) -> Dict:
+        """Recommend captain, safe picks, and differential picks for fantasy."""
+        if not self.llm: return {"error": "AI unavailable"}
+
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", "You are a Fantasy Cricket expert. Based on the live performance data of players, suggest: 1. Best Captain, 2. Safest Picks, 3. Differential (Risky) Picks. Return a structured JSON response."),
+            ("user", f"Player Stats: {players_performance}")
+        ])
+        
+        # Simplified for brevity - in production would use PydanticOutputParser
+        try:
+            res = await self.llm.ainvoke(prompt.format())
+            return {"insight": res.content}
+        except Exception:
+            return {"insight": "Focus on top-order batsmen and death bowlers."}
+
+insights_engine = MatchInsightsEngine()
+fantasy_ai = FantasyCricketAI()
