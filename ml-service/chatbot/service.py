@@ -37,3 +37,20 @@ class CricketChatbot:
 
     def add_knowledge(self, text: str):
         """Add new cricket facts or data to the vector store."""
+        if not self.embeddings: return
+        
+        splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
+        chunks = splitter.split_text(text)
+        
+        if not self.vector_db:
+            self.vector_db = Chroma.from_texts(
+                chunks, 
+                self.embeddings, 
+                persist_directory=self.persist_directory
+            )
+        else:
+            self.vector_db.add_texts(chunks)
+        
+        self._init_qa_chain()
+
+chatbot = CricketChatbot()
