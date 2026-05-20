@@ -51,3 +51,27 @@ class PredictionService:
             # If is_chase = 0, win_prob is for batting team (team 1)
             return PredictionOutput(team1_win_prob=win_prob, team2_win_prob=1 - win_prob)
 
+# Try multiple paths for the model
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+model_paths = [
+    os.path.join(base_dir, 'models', 'win_predictor.joblib'),
+    'ml-service/models/win_predictor.joblib',
+    'models/win_predictor.joblib'
+]
+
+model_path = None
+for path in model_paths:
+    if os.path.exists(path):
+        model_path = path
+        break
+
+app = FastAPI(title="CricPulse ML Service")
+service = PredictionService(model_path or model_paths[0])
+
+@app.post("/predict", response_model=PredictionOutput)
+async def predict(data: PredictionInput):
+    return service.predict(data)
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "model_loaded": service.model is not None}
