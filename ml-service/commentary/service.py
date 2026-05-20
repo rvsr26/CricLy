@@ -44,3 +44,24 @@ class AICommentaryService:
             return self._template_fallback(ball_data)
 
     def _template_fallback(self, ball_data: dict) -> str:
+        batter = ball_data.get('batter', 'The batter')
+        bowler = ball_data.get('bowler', 'the bowler')
+        runs = ball_data.get('runs', 0)
+        
+        if ball_data.get('is_wicket'):
+            return f"OUT! {batter} is gone! {bowler} strikes. Big moment in the match."
+        
+        if runs == 6:
+            return f"SIX! {batter} has launched that one into the stands! Incredible power."
+        if runs == 4:
+            return f"FOUR! Beautifully timed by {batter}, finding the gap with ease."
+        
+        if ball_data.get('extra_type') == 'wide':
+            return f"Wide called. {bowler} misses his mark."
+        
+        if runs == 0:
+            return f"No run. Solid defense from {batter}."
+            
+        return f"{runs} run(s). {batter} tucks it away for a quick single."
+
+commentary_service = AICommentaryService()
