@@ -16,3 +16,11 @@ export default {
       },
       backgroundImage: {
         'gradient-glass': 'linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05))',
+      },
+      backdropBlur: {
+        'glass': '12px',
+      }
+    },
+  },
+  plugins: [],
+}
