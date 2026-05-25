@@ -20,3 +20,25 @@ const ProtectedRoute = ({ children, role }: { children: React.ReactNode, role?: 
 };
 
 function App() {
+  return (
+    <Router>
+      <CommandPalette />
+      <Layout>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/scores" element={<Home />} />
+          <Route path="/match/:id" element={<LiveMatch />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/analytics" element={<DeveloperPortal />} />
+          <Route path="/ai-insights" element={<FantasyAI />} />
+          
+          <Route 
+            path="/admin/:id" 
+            element={
+              <ProtectedRoute role="analyst">
+                <ScoringPanel />
+              </ProtectedRoute>
+            } 
+          />
+          
+          <Route 
