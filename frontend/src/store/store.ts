@@ -25,3 +25,31 @@ const authSlice = createSlice({
       localStorage.setItem('token', action.payload.token);
       localStorage.setItem('refreshToken', action.payload.refreshToken);
       localStorage.setItem('user', JSON.stringify(action.payload.user));
+    },
+    logout: (state) => {
+      state.user = null;
+      state.token = null;
+      state.isAuthenticated = false;
+      localStorage.clear();
+    },
+  },
+});
+
+// --- Match Slice ---
+interface MatchState {
+  liveMatches: any[];
+  currentMatch: any | null;
+  liveState: any | null;
+}
+
+const matchSlice = createSlice({
+  name: 'match',
+  initialState: {
+    liveMatches: [],
+    currentMatch: null,
+    liveState: null,
+  } as MatchState,
+  reducers: {
+    setLiveMatches: (state, action) => {
+      state.liveMatches = action.payload;
+    },
