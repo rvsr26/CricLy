@@ -42,3 +42,22 @@ function App() {
           />
           
           <Route 
+            path="/admin" 
+            element={
+              <ProtectedRoute role="admin">
+                <div className="glass-panel p-10 text-center space-y-4">
+                   <h1 className="text-3xl font-black">Admin Console</h1>
+                   <p className="text-slate-400">Select a match from the Home page to start scoring.</p>
+                </div>
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </Layout>
+    </Router>
+  );
+}
+
+export default App;
