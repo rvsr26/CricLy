@@ -26,3 +26,16 @@ api.interceptors.response.use(
           const res = await axios.post(`${API_URL}/auth/refresh`, { refresh_token: refreshToken });
           const { access_token } = res.data;
           localStorage.setItem('token', access_token);
+          originalRequest.headers.Authorization = `Bearer ${access_token}`;
+          return api(originalRequest);
+        } catch (refreshError) {
+          localStorage.clear();
+          window.location.href = '/login';
+        }
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default api;
