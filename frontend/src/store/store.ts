@@ -53,3 +53,27 @@ const matchSlice = createSlice({
     setLiveMatches: (state, action) => {
       state.liveMatches = action.payload;
     },
+    setCurrentMatch: (state, action) => {
+      state.currentMatch = action.payload;
+    },
+    setLiveState: (state, action) => {
+      state.liveState = action.payload;
+    },
+    updateLiveState: (state, action) => {
+      state.liveState = { ...state.liveState, ...action.payload };
+    }
+  },
+});
+
+export const { setCredentials, logout } = authSlice.actions;
+export const { setLiveMatches, setCurrentMatch, setLiveState, updateLiveState } = matchSlice.actions;
+
+export const store = configureStore({
+  reducer: {
+    auth: authSlice.reducer,
+    match: matchSlice.reducer,
+  },
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
