@@ -22,3 +22,14 @@ const Root = () => {
     <React.StrictMode>
       <Provider store={store}>
         <QueryClientProvider client={queryClient}>
+          <AnimatePresence>
+            {isLoading && <LoadingScreen />}
+          </AnimatePresence>
+          <App />
+        </QueryClientProvider>
+      </Provider>
+    </React.StrictMode>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')!).render(<Root />);
