@@ -35,3 +35,41 @@ const CommandPalette: React.FC = () => {
     cmd.title.toLowerCase().includes(query.toLowerCase())
   );
 
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsOpen(false)}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+          />
+          
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: -20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -20 }}
+            className="relative w-full max-w-2xl overflow-hidden bg-[#1a1c2c]/90 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl"
+          >
+            <div className="flex items-center p-4 border-b border-white/10">
+              <Search className="text-gray-400 mr-3" size={20} />
+              <input
+                autoFocus
+                placeholder="Type a command or search..."
+                className="flex-1 bg-transparent border-none outline-none text-white placeholder-gray-500 text-lg"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <div className="flex items-center gap-1">
+                <kbd className="px-2 py-1 text-xs font-semibold text-gray-400 bg-white/5 border border-white/10 rounded">ESC</kbd>
+              </div>
+            </div>
+
+            <div className="max-h-[60vh] overflow-y-auto p-2">
+              {filteredCommands.length > 0 ? (
+                filteredCommands.map((cmd) => (
+                  <button
+                    key={cmd.id}
+                    onClick={() => {
