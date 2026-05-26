@@ -17,3 +17,22 @@ const FantasyAI = () => {
         </h2>
         <span className="text-[10px] bg-white/5 border border-white/10 px-2 py-1 rounded font-bold text-slate-500 uppercase tracking-widest">
           AI Analysis • Match 48
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {recommendations.map((rec, i) => (
+          <motion.div 
+            key={i}
+            whileHover={{ y: -5 }}
+            className="glass-panel p-6 border-white/5 space-y-4 bg-gradient-to-br from-white/[0.02] to-transparent"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{rec.type}</span>
+              {rec.icon}
+            </div>
+            <div className="text-lg font-black">{rec.name}</div>
+            <p className="text-xs text-slate-400 leading-relaxed">{rec.reason}</p>
+          </motion.div>
+        ))}
+      </div>
