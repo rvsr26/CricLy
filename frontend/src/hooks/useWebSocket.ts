@@ -14,3 +14,19 @@ export const useWebSocket = (matchId: string | undefined) => {
     const connect = () => {
       ws.current = new WebSocket(`${WS_BASE_URL}/${matchId}`);
 
+      ws.current.onopen = () => {
+        console.log('WS Connected');
+      };
+
+      ws.current.onmessage = (event) => {
+        const message = JSON.parse(event.data);
+        if (message.type === 'BALL_UPDATE' || message.type === 'SCORE_UPDATE') {
+          dispatch(updateLiveState(message.data));
+        }
+      };
+
+      ws.current.onclose = () => {
+        console.log('WS Disconnected. Retrying...');
+        setTimeout(connect, 3000);
+      };
+
