@@ -36,3 +36,20 @@ const FantasyAI = () => {
           </motion.div>
         ))}
       </div>
+
+      <div className="glass-panel p-6 border-primary/20 bg-primary/5">
+         <div className="flex items-center gap-4">
+            <div className="p-3 bg-primary/20 rounded-xl">
+               <Target className="text-primary" />
+            </div>
+            <div>
+               <div className="text-xs font-bold text-primary uppercase mb-1">Live Momentum Insight</div>
+               <p className="text-sm font-medium">CSK's win probability dropped by 14% after losing Gaikwad. Bumrah has a 78% win rate in this death over scenario.</p>
+            </div>
+         </div>
+      </div>
+    </div>
+  );
+};
+
+export default FantasyAI;
