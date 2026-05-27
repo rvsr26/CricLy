@@ -30,3 +30,18 @@ export const useWebSocket = (matchId: string | undefined) => {
         setTimeout(connect, 3000);
       };
 
+      ws.current.onerror = (err) => {
+        console.error('WS Error:', err);
+        ws.current?.close();
+      };
+    };
+
+    connect();
+
+    return () => {
+      ws.current?.close();
+    };
+  }, [matchId, dispatch]);
+
+  return ws.current;
+};
