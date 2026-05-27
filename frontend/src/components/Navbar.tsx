@@ -45,3 +45,24 @@ const Navbar = () => {
           {isAuthenticated ? (
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-full border border-white/10">
+                <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-[10px] text-primary font-black">
+                  {user?.username[0].toUpperCase()}
+                </div>
+                <span className="text-[10px] uppercase tracking-widest font-bold">{user?.username}</span>
+              </div>
+              <button onClick={handleLogout} className="p-2 hover:bg-accent/10 rounded-full transition-colors text-slate-400 hover:text-accent">
+                <LogOut size={18} />
+              </button>
+            </div>
+          ) : (
+            <Link to="/login" className="px-6 py-2 bg-primary hover:bg-primary/90 text-white text-xs font-black rounded-xl transition-all shadow-lg shadow-primary/20">
+              SIGN IN
+            </Link>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;
