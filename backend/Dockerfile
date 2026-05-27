@@ -14,3 +14,5 @@ COPY . .
 ENV PYTHONPATH=/app/backend:/app
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+// clean up imports in Dockerfile (2026-05-27 15:43:42 +0530)
