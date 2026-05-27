@@ -30,3 +30,18 @@ const LoadingScreen = () => {
       <div className="text-center space-y-4">
         <h2 className="text-2xl font-black tracking-tighter gradient-text">PULSE CORE INITIALIZING</h2>
         <div className="w-64 h-1 bg-white/5 rounded-full overflow-hidden border border-white/5">
+          <motion.div 
+            className="h-full bg-primary"
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+          />
+        </div>
+        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em]">
+          Syncing with Kafka Clusters... {progress}%
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+export default LoadingScreen;
