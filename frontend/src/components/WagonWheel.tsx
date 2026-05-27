@@ -54,3 +54,27 @@ const WagonWheel = ({ data }: { data: Ball[] }) => {
         .attr("stroke-opacity", opacity)
         .attr("stroke-linecap", "round");
 
+      if (ball.runs > 0) {
+        g.append("circle")
+          .attr("cx", (ball.wagon_x - 50) * radius / 50)
+          .attr("cy", (ball.wagon_y - 50) * radius / 50)
+          .attr("r", ball.runs === 6 ? 4 : 2)
+          .attr("fill", color);
+      }
+    });
+
+  }, [data]);
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <svg ref={svgRef} width="300" height="300" className="overflow-visible" />
+      <div className="flex gap-4 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+        <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-accent" /> 6 Runs</div>
+        <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-primary" /> 4 Runs</div>
+        <div className="flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-secondary" /> Others</div>
+      </div>
+    </div>
+  );
+};
+
+export default WagonWheel;
