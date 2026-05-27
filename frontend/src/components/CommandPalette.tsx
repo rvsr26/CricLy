@@ -73,3 +73,36 @@ const CommandPalette: React.FC = () => {
                   <button
                     key={cmd.id}
                     onClick={() => {
+                      cmd.action();
+                      setIsOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-all group"
+                  >
+                    <div className="p-2 rounded-lg bg-white/5 text-blue-400 group-hover:bg-blue-500/20 group-hover:text-blue-300 transition-colors">
+                      {cmd.icon}
+                    </div>
+                    <span className="font-medium">{cmd.title}</span>
+                  </button>
+                ))
+              ) : (
+                <div className="p-8 text-center text-gray-500">
+                  No commands found for "{query}"
+                </div>
+              )}
+            </div>
+            
+            <div className="p-3 bg-white/5 border-t border-white/10 flex justify-between items-center text-[10px] uppercase tracking-widest text-gray-500">
+              <span>CricPulse AI Command Palette</span>
+              <div className="flex gap-4">
+                <span>↑↓ Navigate</span>
+                <span>Enter Select</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default CommandPalette;
