@@ -224,3 +224,101 @@ const LiveMatch = () => {
                   <div className="space-y-2">
                     <div className="text-[10px] font-black text-primary uppercase tracking-[0.3em]">AI Pulse Insights</div>
                     <p className="text-lg font-medium italic leading-relaxed text-slate-200">{displayState.last_commentary || "Awaiting the next delivery for AI synthesis..."}</p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === 'visuals' && (
+              <motion.div key="vis" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                 <div className="space-y-8">
+                   <h3 className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-2">
+                      <TrendingUp size={16} className="text-primary" /> Momentum Meter
+                   </h3>
+                   <div className="h-[250px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={[
+                        {over: 1, rr: 6}, {over: 5, rr: 7.2}, {over: 10, rr: 8.5}, {over: 15, rr: 7.8}, {over: 20, rr: 9.1}
+                      ]}>
+                        <defs>
+                          <linearGradient id="colorRr" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.3}/>
+                            <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ffffff05" />
+                        <XAxis dataKey="over" stroke="#475569" fontSize={10} fontVariant="black" />
+                        <YAxis stroke="#475569" fontSize={10} fontVariant="black" />
+                        <Tooltip contentStyle={{backgroundColor: '#0f172a', border: 'none', borderRadius: '12px', fontSize: '10px'}} />
+                        <Area type="monotone" dataKey="rr" stroke="#0ea5e9" fillOpacity={1} fill="url(#colorRr)" strokeWidth={4} />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                   </div>
+                 </div>
+                 
+                 <div className="space-y-8 flex flex-col items-center">
+                    <h3 className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-2">
+                       <BarChart3 size={16} className="text-accent" /> Live Wagon Wheel
+                    </h3>
+                    <WagonWheel data={wagonData} />
+                 </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* --- Sidebar --- */}
+      <div className="lg:col-span-4 space-y-8">
+        <div className="glass-panel p-8 border-accent/20 relative overflow-hidden group">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-accent to-secondary" />
+          
+          <div className="flex items-center justify-between mb-8">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.3em] flex items-center gap-2">
+               <Zap size={18} className="text-accent fill-accent" /> Win Probability
+            </h3>
+            <span className="text-[8px] px-2 py-1 bg-white/5 rounded text-slate-500 uppercase font-black tracking-widest">XGBoost v2.1</span>
+          </div>
+
+          <div className="relative h-6 bg-white/5 rounded-full overflow-hidden flex border border-white/5 p-1">
+            <motion.div 
+              className="h-full bg-gradient-to-r from-primary to-primary/60 rounded-full" 
+              animate={{ width: `${(liveState.team1_win_prob || 0.5) * 100}%` }}
+              transition={{ duration: 1.5, ease: "easeOut" }}
+            />
+            <div className="h-full flex-1" />
+          </div>
+
+          <div className="flex justify-between mt-6">
+            <div className="text-center space-y-1">
+               <div className="text-3xl font-black text-primary">{(liveState.team1_win_prob * 100).toFixed(0)}%</div>
+               <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">MI</div>
+            </div>
+            <div className="text-center space-y-1">
+               <div className="text-3xl font-black text-secondary">{(liveState.team2_win_prob * 100).toFixed(0)}%</div>
+               <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">CSK</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-panel p-8 border-white/5 space-y-6">
+           <h3 className="text-[11px] font-black text-slate-500 uppercase tracking-[0.2em] flex items-center gap-2">
+             <Info size={16} className="text-primary" /> Live Insights
+           </h3>
+           <div className="space-y-4">
+              <div className="flex gap-4 p-4 bg-white/[0.02] rounded-xl border border-white/5 group hover:border-primary/30 transition-colors">
+                 <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0 group-hover:scale-150 transition-transform" />
+                 <p className="text-xs text-slate-400 leading-relaxed font-medium">Pitch heatmaps indicate 85% of wickets falling to short-pitched deliveries today.</p>
+              </div>
+              <div className="flex gap-4 p-4 bg-white/[0.02] rounded-xl border border-white/5 group hover:border-accent/30 transition-colors">
+                 <div className="w-1.5 h-1.5 rounded-full bg-accent mt-1.5 shrink-0 group-hover:scale-150 transition-transform" />
+                 <p className="text-xs text-slate-400 leading-relaxed font-medium">CSK win probability peaked at 62% in the 12th over before the mid-order collapse.</p>
+              </div>
+           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default LiveMatch;
