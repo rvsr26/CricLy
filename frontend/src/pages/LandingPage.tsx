@@ -148,3 +148,68 @@ const LandingPage = () => {
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
            <div className="space-y-8">
               <div className="text-primary font-bold tracking-widest text-xs uppercase">System Design</div>
+              <h2 className="text-4xl md:text-5xl font-black">Distributed Event-Driven Architecture</h2>
+              <p className="text-slate-400 leading-relaxed">
+                CricPulse AI is built on a resilient microservices architecture. Ball events are streamed through 
+                Apache Kafka, processed by ML nodes, and broadcasted via WebSockets in real-time.
+              </p>
+              
+              <div className="space-y-4">
+                {[
+                  { icon: <Layers size={18} />, text: "Decoupled Microservices" },
+                  { icon: <ShieldCheck size={18} />, text: "JWT Protected API Gateway" },
+                  { icon: <Database size={18} />, text: "Multi-layered Persistence" }
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center gap-3 text-sm font-medium">
+                    <div className="text-primary">{item.icon}</div>
+                    {item.text}
+                  </div>
+                ))}
+              </div>
+           </div>
+
+           <div className="glass-panel p-1 border-white/10 overflow-hidden bg-background">
+              <div className="p-8 space-y-6">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-widest">
+                  <span>Tech Stack Pipeline</span>
+                  <Activity size={16} />
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  {techStack.map((tech, i) => (
+                    <div key={i} className="px-4 py-2 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-1">
+                      <span className="text-xs font-black text-white">{tech.name}</span>
+                      <span className="text-[9px] text-primary uppercase font-bold">{tech.category}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+           </div>
+        </div>
+      </section>
+
+      {/* --- CTA Section --- */}
+      <section className="py-32 px-6">
+        <div className="max-w-4xl mx-auto glass-panel p-16 text-center space-y-8 bg-gradient-to-br from-primary/10 to-secondary/10 border-primary/20">
+          <h2 className="text-4xl font-black">READY TO TRANSFORM YOUR ANALYTICS?</h2>
+          <p className="text-slate-400">Join the future of cricket intelligence today.</p>
+          <div className="flex justify-center gap-4">
+            <Link to="/login" className="px-10 py-4 bg-white text-background font-black rounded-2xl hover:bg-slate-100 transition-all active:scale-95">
+              GET STARTED
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* --- Footer --- */}
+      <footer className="py-12 border-t border-white/10 text-center">
+         <div className="flex items-center justify-center gap-2 mb-4">
+            <Zap className="text-primary fill-primary" />
+            <span className="font-black tracking-tighter gradient-text">CRICPULSE AI</span>
+         </div>
+         <p className="text-xs text-slate-500">© 2024 CricPulse AI. All rights reserved. Built for the elite.</p>
+      </footer>
+    </div>
+  );
+};
+
+export default LandingPage;
