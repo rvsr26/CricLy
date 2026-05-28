@@ -73,3 +73,78 @@ const LandingPage = () => {
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link to="/scores" className="px-8 py-4 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl shadow-2xl shadow-primary/40 flex items-center gap-2 transition-all active:scale-95">
+              EXPLORE LIVE HUB <ArrowRight size={20} />
+            </Link>
+            <a href="https://github.com" className="px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-black rounded-2xl flex items-center gap-2 transition-all">
+              <Github size={20} /> SOURCE CODE
+            </a>
+          </div>
+        </motion.div>
+
+        <motion.div 
+          initial={{ opacity: 0, y: 50 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 1 }}
+          className="mt-20 w-full max-w-6xl glass-panel p-2 bg-white/5 overflow-hidden border-white/10 shadow-2xl"
+        >
+          <div className="bg-background rounded-xl overflow-hidden aspect-video relative group">
+             <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
+             <img 
+               src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?q=80&w=2067&auto=format&fit=crop" 
+               className="w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-1000"
+               alt="Dashboard Preview"
+             />
+             <div className="absolute inset-0 z-20 flex items-center justify-center">
+                <div className="glass-panel p-6 border-primary/30 flex items-center gap-4 animate-bounce">
+                  <Activity className="text-primary" />
+                  <span className="font-bold">LIVE STREAM ACTIVE</span>
+                </div>
+             </div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* --- Live Stats Strip --- */}
+      <div className="bg-white/5 border-y border-white/10 py-8 backdrop-blur-md">
+         <div className="max-w-7xl mx-auto px-6 flex flex-wrap justify-center gap-12 md:gap-24">
+            {[
+              { val: "1.2ms", label: "P99 LATENCY" },
+              { val: "50K+", label: "EVENTS / SEC" },
+              { val: "99.9%", label: "ACCURACY" },
+              { val: "24/7", label: "AI COVERAGE" }
+            ].map((stat, i) => (
+              <div key={i} className="text-center">
+                <div className="text-3xl font-black text-white">{stat.val}</div>
+                <div className="text-[10px] font-bold text-slate-500 tracking-widest mt-1 uppercase">{stat.label}</div>
+              </div>
+            ))}
+         </div>
+      </div>
+
+      {/* --- Features Section --- */}
+      <section className="py-32 px-6 max-w-7xl mx-auto">
+        <div className="text-center space-y-4 mb-20">
+          <h2 className="text-4xl md:text-5xl font-black">ENGINEERED FOR EXCELLENCE</h2>
+          <p className="text-slate-400 max-w-xl mx-auto">State-of-the-art features that redefine sports technology.</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {features.map((f, i) => (
+            <motion.div 
+              key={i}
+              whileHover={{ y: -10 }}
+              className="glass-panel p-8 space-y-6 border-white/5 hover:border-primary/20 transition-all"
+            >
+              <div className="p-4 bg-white/5 rounded-2xl w-fit">{f.icon}</div>
+              <h3 className="text-xl font-bold">{f.title}</h3>
+              <p className="text-sm text-slate-400 leading-relaxed">{f.desc}</p>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* --- Architecture Section --- */}
+      <section className="py-32 bg-white/5 relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+           <div className="space-y-8">
+              <div className="text-primary font-bold tracking-widest text-xs uppercase">System Design</div>
