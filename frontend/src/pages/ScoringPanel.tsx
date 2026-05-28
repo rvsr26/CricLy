@@ -149,3 +149,69 @@ const ScoringPanel = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="h-24 rounded-2xl border-2 border-slate-500/50 bg-white/5 flex flex-col items-center justify-center"
+            >
+              <Edit3 size={24} />
+              <span className="text-[10px] font-bold uppercase opacity-60 mt-1">Note</span>
+            </motion.button>
+          </div>
+        </div>
+
+        <div className="glass-panel p-6">
+           <h3 className="text-xs font-bold text-slate-500 uppercase mb-4">Ball Context (Optional)</h3>
+           <div className="grid grid-cols-2 gap-4">
+             <div className="space-y-2">
+               <label className="text-[10px] text-slate-500 uppercase font-black">Shot Type</label>
+               <input className="w-full bg-white/5 border border-white/10 rounded p-2 text-sm" placeholder="e.g. Cover Drive" />
+             </div>
+             <div className="space-y-2">
+               <label className="text-[10px] text-slate-500 uppercase font-black">Delivery</label>
+               <input className="w-full bg-white/5 border border-white/10 rounded p-2 text-sm" placeholder="e.g. Yorker" />
+             </div>
+           </div>
+        </div>
+      </div>
+
+      <div className="lg:col-span-4 space-y-6">
+         <div className="glass-panel p-6">
+           <h3 className="text-xs font-bold text-slate-500 uppercase mb-4">Current Match State</h3>
+           <div className="space-y-4">
+              <div className="flex justify-between">
+                 <span className="text-slate-400">Score:</span>
+                 <span className="font-bold">{match?.inn1_score}/{match?.inn1_wickets}</span>
+              </div>
+              <div className="flex justify-between">
+                 <span className="text-slate-400">Overs:</span>
+                 <span className="font-bold">{match?.inn1_overs}</span>
+              </div>
+           </div>
+         </div>
+
+         <div className="glass-panel p-6">
+            <h3 className="text-xs font-bold text-slate-500 uppercase mb-4">Keyboard Shortcuts</h3>
+            <div className="grid grid-cols-2 gap-2">
+               {[
+                 { key: '0-6', label: 'Runs' },
+                 { key: 'W', label: 'Wicket' },
+                 { key: 'U', label: 'Undo' },
+                 { key: 'S', label: 'Strike' },
+               ].map(item => (
+                 <div key={item.key} className="flex items-center justify-between p-2 bg-white/5 rounded border border-white/5">
+                   <kbd className="px-2 py-0.5 bg-white/10 rounded text-xs font-black text-primary">{item.key}</kbd>
+                   <span className="text-[10px] text-slate-500 font-bold uppercase">{item.label}</span>
+                 </div>
+               ))}
+            </div>
+         </div>
+
+         <div className="p-4 rounded-xl bg-accent/10 border border-accent/20 flex gap-3">
+            <AlertCircle className="text-accent shrink-0" size={18} />
+            <p className="text-[11px] text-accent/80 font-medium">
+               Scoring is final once submitted to the stream. Use UNDO for mistakes.
+            </p>
+         </div>
+      </div>
+    </div>
+  );
+};
+
+export default ScoringPanel;
