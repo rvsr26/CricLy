@@ -70,3 +70,34 @@ const Home = () => {
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center font-bold text-secondary">
+                          {match.team2?.short_name?.[0]}
+                        </div>
+                        <span className="font-bold text-lg">{match.team2?.name}</span>
+                      </div>
+                      <span className="text-2xl font-black text-white/80">
+                        {match.status === 'upcoming' ? 'v' : `${match.inn2_score}/${match.inn2_wickets}`}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-8 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+                    <div className="flex items-center gap-1">
+                      <Calendar size={14} />
+                      {new Date(match.start_time).toLocaleDateString()}
+                    </div>
+                    <div className="group-hover:text-primary transition-colors flex items-center gap-1 font-bold">
+                      VIEW DETAILS <Activity size={14} />
+                    </div>
+                  </div>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+};
+
+export default Home;
