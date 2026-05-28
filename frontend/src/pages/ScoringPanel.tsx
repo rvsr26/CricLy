@@ -73,3 +73,79 @@ const ScoringPanel = () => {
       alert("Undo failed");
     }
   };
+
+  if (loading) return <div>Loading Panel...</div>;
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="lg:col-span-12 glass-panel p-6 flex justify-between items-center border-accent/20">
+        <h1 className="text-xl font-bold">Admin Scoring Panel: <span className="gradient-text">{match?.title}</span></h1>
+        <div className="flex gap-4">
+          <button onClick={handleUndo} className="glass-button flex items-center gap-2 text-accent">
+            <Undo size={16} /> UNDO LAST
+          </button>
+          <button className="glass-button flex items-center gap-2 text-primary">
+            <ArrowLeftRight size={16} /> CHANGE STRIKE
+          </button>
+        </div>
+      </div>
+
+      <div className="lg:col-span-8 space-y-6">
+        <div className="glass-panel p-8">
+          <div className="flex justify-between items-center mb-8">
+            <div className="space-y-1">
+              <div className="text-xs text-slate-500 uppercase font-black tracking-widest">Select Outcome</div>
+              <div className="flex gap-4">
+                <label className="flex items-center gap-2 cursor-pointer group">
+                  <input 
+                    type="checkbox" 
+                    checked={isWicket} 
+                    onChange={e => setIsWicket(e.target.checked)} 
+                    className="hidden"
+                  />
+                  <div className={`w-5 h-5 rounded border ${isWicket ? 'bg-accent border-accent' : 'border-white/20'} group-hover:border-accent transition-colors`} />
+                  <span className={isWicket ? 'text-accent font-bold' : 'text-slate-400'}>WICKET</span>
+                </label>
+                
+                <select 
+                  value={eventType} 
+                  onChange={e => setEventType(e.target.value)}
+                  className="bg-white/5 border border-white/10 rounded px-2 py-1 text-xs focus:border-primary outline-none"
+                >
+                  <option value="normal">NORMAL</option>
+                  <option value="wide">WIDE</option>
+                  <option value="no_ball">NO BALL</option>
+                  <option value="leg_bye">LEG BYE</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-4">
+            {[0, 1, 2, 3, 4, 6].map((r) => (
+              <motion.button
+                key={r}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => handleScore(r)}
+                className={`h-24 rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${
+                  r === 4 || r === 6 ? 'border-primary/50 bg-primary/10 text-primary' : 'border-white/10 bg-white/5 hover:bg-white/10'
+                }`}
+              >
+                <span className="text-3xl font-black">{r}</span>
+                <span className="text-[10px] font-bold uppercase opacity-60">Runs</span>
+              </motion.button>
+            ))}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="h-24 rounded-2xl border-2 border-accent/50 bg-accent/10 text-accent flex flex-col items-center justify-center"
+              onClick={() => { setIsWicket(true); handleScore(0); }}
+            >
+              <span className="text-3xl font-black">W</span>
+              <span className="text-[10px] font-bold uppercase opacity-60">Wicket</span>
+            </motion.button>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="h-24 rounded-2xl border-2 border-slate-500/50 bg-white/5 flex flex-col items-center justify-center"
