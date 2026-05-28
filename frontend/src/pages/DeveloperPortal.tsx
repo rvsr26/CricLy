@@ -72,3 +72,36 @@ const DeveloperPortal = () => {
          <div className="flex items-center gap-4">
             <div className="p-4 bg-primary/20 rounded-2xl">
                <Code className="text-primary" />
+            </div>
+            <div>
+               <h2 className="text-2xl font-black">Public Developer APIs</h2>
+               <p className="text-slate-500 text-sm">Integrate CricPulse AI directly into your stack.</p>
+            </div>
+         </div>
+         
+         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+               <div className="flex items-center gap-3 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                  <Key size={14} /> Your API Keys
+               </div>
+               <div className="p-4 bg-black/40 border border-white/10 rounded-xl flex items-center justify-between font-mono text-xs">
+                  <span className="text-slate-500">cp_live_••••••••••••••••••••••••</span>
+                  <button className="text-primary hover:underline">Reveal</button>
+               </div>
+            </div>
+            <div className="space-y-4">
+               <div className="flex items-center gap-3 text-xs font-bold text-slate-400 uppercase tracking-widest">
+                  <Book size={14} /> Documentation
+               </div>
+               <div className="flex gap-4">
+                  <button className="flex-1 py-3 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest">REST API</button>
+                  <button className="flex-1 py-3 bg-white/5 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest">WebSockets</button>
+               </div>
+            </div>
+         </div>
+      </div>
+    </div>
+  );
+};
+
+export default DeveloperPortal;
