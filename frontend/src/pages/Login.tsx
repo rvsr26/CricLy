@@ -71,3 +71,35 @@ const Login = () => {
 
           <div className="space-y-2">
             <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Password</label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-xl py-3 pl-10 pr-4 outline-none focus:border-primary transition-colors"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-4 bg-primary hover:bg-primary/90 text-white font-black rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+          >
+            {loading ? 'AUTHENTICATING...' : 'SIGN IN'}
+            <ArrowRight size={20} />
+          </button>
+        </form>
+
+        <div className="text-center text-xs text-slate-500">
+          Enterprise Demo Environment • <span className="text-primary cursor-pointer hover:underline">Contact Admin</span>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+export default Login;
