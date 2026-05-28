@@ -35,3 +35,40 @@ const DeveloperPortal = () => {
           Build the next generation of sports applications using our high-performance APIs and real-time data streams.
         </p>
       </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {plans.map((plan, i) => (
+          <motion.div 
+            key={i}
+            whileHover={{ y: -10 }}
+            className={`glass-panel p-8 space-y-8 border ${plan.color} relative overflow-hidden`}
+          >
+            {plan.name === 'Pro' && (
+              <div className="absolute top-0 right-0 bg-primary text-white text-[8px] font-black uppercase px-3 py-1 rounded-bl-lg">MOST POPULAR</div>
+            )}
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-white/5 rounded-2xl">{plan.icon}</div>
+              <div className="text-2xl font-black">{plan.price}<span className="text-xs text-slate-500">/mo</span></div>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-xl font-bold">{plan.name}</h3>
+              <p className="text-xs text-slate-500">Professional grade data access.</p>
+            </div>
+            <ul className="space-y-4">
+              {plan.features.map((f, j) => (
+                <li key={j} className="flex items-center gap-3 text-xs text-slate-300">
+                  <Check size={14} className="text-primary" /> {f}
+                </li>
+              ))}
+            </ul>
+            <button className="w-full py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-xs font-black transition-all">
+              CHOOSE PLAN
+            </button>
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="glass-panel p-10 border-white/5 space-y-8 bg-gradient-to-r from-background to-white/[0.02]">
+         <div className="flex items-center gap-4">
+            <div className="p-4 bg-primary/20 rounded-2xl">
+               <Code className="text-primary" />
