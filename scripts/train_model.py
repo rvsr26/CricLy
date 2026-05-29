@@ -56,3 +56,29 @@ def train_model():
     y = df['win']
     
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    
+    print("Training XGBoost model...")
+    model = xgb.XGBClassifier(
+        n_estimators=100,
+        max_depth=5,
+        learning_rate=0.1,
+        random_state=42,
+        use_label_encoder=False,
+        eval_metric='logloss'
+    )
+    
+    model.fit(X_train, y_train)
+    
+    y_pred = model.predict(X_test)
+    accuracy = accuracy_score(y_test, y_pred)
+    print(f"Model Accuracy: {accuracy:.4f}")
+    
+    # Save model
+    model_dir = os.path.join(os.path.dirname(__file__), '..', 'ml-service', 'models')
+    os.makedirs(model_dir, exist_ok=True)
+    model_path = os.path.join(model_dir, 'win_predictor.joblib')
+    joblib.dump(model, model_path)
+    print(f"Model saved to {model_path}")
+
+if __name__ == "__main__":
+    train_model()
