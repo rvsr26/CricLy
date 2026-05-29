@@ -27,3 +27,32 @@ def generate_synthetic_data(num_samples=10000):
             score = np.random.randint(0, target + 10)
             is_chase = 1
             overs_left = 20 - overs
+            if overs_left > 0:
+                required_rr = (target - score) / (overs_left)
+            else:
+                required_rr = 100 # Extremely high
+        
+        # Current Run Rate
+        crr = score / overs if overs > 0 else 0
+        
+        # Label (simplified win logic)
+        # Higher score, lower wickets, lower required_rr -> higher win chance
+        win_score = (score / 200) - (wickets / 10) + (overs / 20)
+        if innings == 2:
+            win_score -= (required_rr / 12)
+            
+        win = 1 if win_score > 0.5 else 0
+        
+        data.append([score, wickets, overs, target, crr, required_rr, is_chase, win])
+    
+    df = pd.DataFrame(data, columns=['score', 'wickets', 'overs', 'target', 'crr', 'required_rr', 'is_chase', 'win'])
+    return df
+
+def train_model():
+    print("Generating synthetic data...")
+    df = generate_synthetic_data()
+    
+    X = df.drop('win', axis=1)
+    y = df['win']
+    
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
