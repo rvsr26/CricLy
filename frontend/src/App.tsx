@@ -61,5 +61,3 @@ function App() {
 }
 
 export default App;
-
-// clean up imports in App.tsx (2026-05-27 17:50:43 +0530)

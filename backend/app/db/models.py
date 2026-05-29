@@ -265,5 +265,3 @@ class Prediction(Base):
     match: Mapped["Match"] = relationship("Match", back_populates="predictions")
 
     __table_args__ = (Index("ix_predictions_match_id", "match_id"),)
-
-# add logs to models.py (2026-05-18 15:25:39 +0530)

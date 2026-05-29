@@ -19,7 +19,3 @@ async def get_wagon_wheel(match_id: UUID, db: AsyncSession = Depends(get_db)):
 async def get_worm_graph(match_id: UUID, db: AsyncSession = Depends(get_db)):
     # Placeholder for worm graph data
     return {"message": "Worm graph data endpoint"}
-
-# add logs to analytics.py (2026-05-15 16:52:41 +0530)
-
-# add test suite coverage details for analytics.py (2026-05-27 15:56:55 +0530)

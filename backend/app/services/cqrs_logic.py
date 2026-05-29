@@ -56,5 +56,3 @@ async def handle_score_update_command(match_id: UUID, new_score_data: dict):
     """
     # Logic moved here from services/match_service.py in a full CQRS refactor
     pass
-
-# clean up imports in cqrs_logic.py (2026-05-13 18:49:02 +0530)

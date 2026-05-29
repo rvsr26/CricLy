@@ -77,5 +77,3 @@ export const store = configureStore({
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
-
-// add logs to store.ts (2026-05-27 18:44:24 +0530)

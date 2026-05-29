@@ -74,9 +74,3 @@ class AuthService:
             "token_type": "bearer",
             "user": UserOut.model_validate(user),
         }
-
-# add logs to auth_service.py (2026-05-13 18:29:15 +0530)
-
-# format code in auth_service.py with Prettier (2026-05-15 18:07:51 +0530)
-
-# clean up imports in auth_service.py (2026-05-15 18:45:42 +0530)

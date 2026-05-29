@@ -75,7 +75,3 @@ class ReplayEngine:
             "wickets_at_ball": event.wickets_at_ball,
             "timestamp": event.timestamp.isoformat() if event.timestamp else None
         }
-
-# add logs to replay_engine.py (2026-05-12 15:29:25 +0530)
-
-# format code in replay_engine.py with Prettier (2026-05-20 18:14:05 +0530)

@@ -123,7 +123,3 @@ async def start_all_consumers():
     ]
     logger.info("All Kafka consumers started")
     return tasks
-
-# clean up imports in consumers.py (2026-05-14 16:36:44 +0530)
-
-# clean up imports in consumers.py (2026-05-20 17:21:13 +0530)
