@@ -33,3 +33,18 @@ export default function () {
     socket.on('message', (data) => {
       console.log('Message received: ', data);
       check(data, {
+        'is valid message': (d) => d.length > 0,
+      });
+    });
+
+    socket.on('close', () => console.log('disconnected'));
+    
+    socket.setTimeout(function () {
+      socket.close();
+    }, 5000);
+  });
+
+  check(response, { 'status is 101': (r) => r && r.status === 101 });
+
+  sleep(1);
+}
