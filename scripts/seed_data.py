@@ -38,3 +38,43 @@ async def seed_data():
         # 3. Create Players
         mi_players = [
             Player(name="Rohit Sharma", team_id=mi.id, role="Batsman", batting_style="Right Hand"),
+            Player(name="Jasprit Bumrah", team_id=mi.id, role="Bowler", bowling_style="Right-arm fast"),
+            Player(name="Suryakumar Yadav", team_id=mi.id, role="Batsman", batting_style="Right Hand"),
+            Player(name="Ishan Kishan", team_id=mi.id, role="WK-Batsman", batting_style="Left Hand"),
+        ]
+        csk_players = [
+            Player(name="MS Dhoni", team_id=csk.id, role="WK-Batsman", batting_style="Right Hand"),
+            Player(name="Ravindra Jadeja", team_id=csk.id, role="All-rounder", batting_style="Left Hand"),
+            Player(name="Ruturaj Gaikwad", team_id=csk.id, role="Batsman", batting_style="Right Hand"),
+            Player(name="Deepak Chahar", team_id=csk.id, role="Bowler", bowling_style="Right-arm medium-fast"),
+        ]
+        db.add_all(mi_players + csk_players)
+        await db.flush()
+
+        # 4. Create Historical Match (Completed)
+        historical_match = Match(
+            title="IPL 2023 Final: MI vs CSK",
+            team1_id=mi.id,
+            team2_id=csk.id,
+            venue="Narendra Modi Stadium",
+            city="Ahmedabad",
+            format=MatchFormat.T20,
+            status=MatchStatus.COMPLETED,
+            winner_id=csk.id,
+            result_description="CSK won by 5 wickets (DLS)",
+            start_time=datetime.utcnow() - timedelta(days=365)
+        )
+        db.add(historical_match)
+
+        # 5. Create Live Match (Active)
+        live_match = Match(
+            id=uuid.UUID("00000000-0000-0000-0000-000000000001"), # Fixed ID for tests
+            title="IPL 2024: MI vs CSK - El Classico",
+            team1_id=mi.id,
+            team2_id=csk.id,
+            venue="Wankhede Stadium",
+            city="Mumbai",
+            format=MatchFormat.T20,
+            status=MatchStatus.LIVE,
+            start_time=datetime.utcnow(),
+            total_overs=20,
