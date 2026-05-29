@@ -78,3 +78,38 @@ async def seed_data():
             status=MatchStatus.LIVE,
             start_time=datetime.utcnow(),
             total_overs=20,
+            inn1_score=182,
+            inn1_wickets=6,
+            inn1_overs=20.0,
+            current_innings=2,
+            inn2_score=145,
+            inn2_wickets=4,
+            inn2_overs=15.2,
+            target=183
+        )
+        db.add(live_match)
+        await db.flush()
+
+        # 6. Add some ball events to the live match for the Time-Travel slider
+        events = []
+        for i in range(1, 10):
+            events.append(BallEvent(
+                match_id=live_match.id,
+                innings=2,
+                over_number=14,
+                ball_number=i,
+                over_ball=14.0 + (i/10),
+                batter_id=csk_players[0].id,
+                bowler_id=mi_players[1].id,
+                total_runs=i % 4,
+                score_at_ball=140 + i,
+                wickets_at_ball=4,
+                timestamp=datetime.utcnow() - timedelta(minutes=10-i)
+            ))
+        db.add_all(events)
+        
+        await db.commit()
+        print("✅ Enterprise Seed Data injected successfully!")
+
+if __name__ == "__main__":
+    asyncio.run(seed_data())
