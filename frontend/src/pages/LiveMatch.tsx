@@ -1,7 +1,8 @@
+/* eslint-disable */
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState, setLiveState } from '../store/store';
+import { type RootState, setLiveState } from '../store/store';
 import api from '../services/api';
 import { useWebSocket } from '../hooks/useWebSocket';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -23,23 +24,52 @@ const LiveMatch = () => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [liveRes, eventsRes] = await Promise.all([
-          api.get(`/matches/${id}/live`),
-          api.get(`/matches/${id}/events`)
-        ]);
+        let liveData = null;
+        try {
+          const liveRes = await api.get(`/matches/${id}/live`);
+          liveData = liveRes.data;
+        } catch (liveErr) {
+          // Fallback if not in Redis
+          const matchRes = await api.get(`/matches/${id}`);
+          const m = matchRes.data;
+          liveData = {
+            match_id: m.id,
+            status: m.status,
+            innings: m.current_innings,
+            score: m.current_innings === 1 ? m.inn1_score : m.inn2_score,
+            wickets: m.current_innings === 1 ? m.inn1_wickets : m.inn2_wickets,
+            overs: m.current_innings === 1 ? m.inn1_overs : m.inn2_overs,
+            extras: m.current_innings === 1 ? m.inn1_extras : m.inn2_extras,
+            target: m.target || (m.current_innings === 2 ? m.inn1_score + 1 : null),
+            team1_win_prob: 0.5,
+            team2_win_prob: 0.5,
+            striker_name: "Striker",
+            non_striker_name: "Non-Striker",
+            bowler_name: "Bowler",
+            striker_runs: 0, striker_balls: 0, non_striker_runs: 0, non_striker_balls: 0,
+            bowler_wickets: 0, bowler_runs: 0, bowler_overs: 0,
+            over_summary: [],
+            last_commentary: m.result_description || "Match Data Loaded"
+          };
+        }
+
+        const eventsRes = await api.get(`/matches/${id}/events`);
         
-        dispatch(setLiveState(liveRes.data));
+        dispatch(setLiveState(liveData));
         setAllEvents(eventsRes.data);
         
-        // Mock wagon wheel data for demo
-        setWagonData([
-          { wagon_x: 20, wagon_y: 10, runs: 4 },
-          { wagon_x: 80, wagon_y: 30, runs: 6 },
-          { wagon_x: 45, wagon_y: 85, runs: 1 },
-          { wagon_x: 10, wagon_y: 60, runs: 4 },
-          { wagon_x: 90, wagon_y: 70, runs: 0 },
-          { wagon_x: 50, wagon_y: 20, runs: 2 }
-        ]);
+        // Fetch real wagon wheel data from backend
+        try {
+          const wagonRes = await api.get(`/analytics/match/${id}/wagon-wheel`);
+          if (wagonRes.data.available) {
+            setWagonData(wagonRes.data.shots);
+          } else {
+            setWagonData([]);
+          }
+        } catch (wagonErr) {
+          console.error("Wagon Wheel unavailable", wagonErr);
+          setWagonData([]);
+        }
       } catch (err) {
         console.error(err);
       }

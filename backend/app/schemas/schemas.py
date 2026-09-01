@@ -114,6 +114,7 @@ class PlayerOut(BaseModel):
     nationality: Optional[str]
     photo_url: Optional[str]
     created_at: datetime
+    team: Optional[TeamOut] = None
 
     model_config = {"from_attributes": True}
 
@@ -138,6 +139,7 @@ class MatchCreate(BaseModel):
     format: MatchFormat = MatchFormat.T20
     start_time: Optional[datetime] = None
     total_overs: int = 20
+    assigned_scorer_id: Optional[UUID] = None
 
 
 class MatchOut(BaseModel):
@@ -153,6 +155,7 @@ class MatchOut(BaseModel):
     toss_winner_id: Optional[UUID]
     toss_decision: Optional[str]
     batting_team_id: Optional[UUID]
+    assigned_scorer_id: Optional[UUID] = None
     inn1_score: int
     inn1_wickets: int
     inn1_overs: float
@@ -184,6 +187,7 @@ class MatchUpdate(BaseModel):
     toss_winner_id: Optional[UUID] = None
     toss_decision: Optional[str] = None
     batting_team_id: Optional[UUID] = None
+    assigned_scorer_id: Optional[UUID] = None
     striker_id: Optional[UUID] = None
     non_striker_id: Optional[UUID] = None
     current_bowler_id: Optional[UUID] = None
@@ -204,9 +208,11 @@ class StartMatchRequest(BaseModel):
 
 class BallEventCreate(BaseModel):
     match_id: UUID
-    innings: int
-    batter_id: Optional[UUID] = None
-    bowler_id: Optional[UUID] = None
+    innings: int = Field(..., ge=1, le=4)
+    over: int = Field(..., ge=0)
+    ball: int = Field(..., ge=1, le=10) # Accommodates extras in an over
+    batter_id: UUID
+    bowler_id: UUID
     fielder_id: Optional[UUID] = None
     runs_off_bat: int = Field(default=0, ge=0, le=6)
     extras: int = Field(default=0, ge=0)
@@ -219,6 +225,14 @@ class BallEventCreate(BaseModel):
     pitch_y: Optional[float] = None
     wagon_x: Optional[float] = None
     wagon_y: Optional[float] = None
+    timestamp: datetime = Field(default_factory=datetime.utcnow)
+
+    @field_validator("dismissed_player_id")
+    @classmethod
+    def validate_wicket_has_player(cls, v, info):
+        if info.data.get("is_wicket") and not v:
+            raise ValueError("dismissed_player_id is required when is_wicket is True")
+        return v
 
 
 class BallEventOut(BaseModel):
@@ -269,7 +283,13 @@ class CommentaryOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# ─── Prediction Schemas ───────────────────────────────────────────────────────
+class PredictionInput(BaseModel):
+    score: int
+    wickets: int
+    overs: float
+    target: Optional[int] = 0
+    is_chase: int = 0
+
 
 class PredictionOut(BaseModel):
     id: UUID
@@ -317,6 +337,41 @@ class LiveMatchState(BaseModel):
     last_ball: Optional[str] = None
     over_summary: List[str] = []
     last_commentary: Optional[str] = None
+
+
+class PlayerTournamentStatOut(BaseModel):
+    id: UUID
+    player_id: UUID
+    series_id: UUID
+    runs: int
+    balls: int
+    average: Optional[float]
+    strike_rate: Optional[float]
+    fours: int
+    sixes: int
+    wickets: int
+    economy: Optional[float]
+    bowling_average: Optional[float]
+    catches: int
+    stumpings: int
+    player: Optional[PlayerOut] = None
+
+    model_config = {"from_attributes": True}
+
+
+class TournamentRecordOut(BaseModel):
+    id: UUID
+    series_id: UUID
+    record_type: str
+    player_id: Optional[UUID]
+    team_id: Optional[UUID]
+    record_value: str
+    description: Optional[str]
+    player: Optional[PlayerOut] = None
+    team: Optional[TeamOut] = None
+
+    model_config = {"from_attributes": True}
+
 
 
 # ─── Analytics Schemas ────────────────────────────────────────────────────────
@@ -374,3 +429,47 @@ class PaginatedResponse(BaseModel):
     page: int
     size: int
     pages: int
+
+
+# ─── Wagon Wheel & Analytics Schemas ──────────────────────────────────────────
+
+class WagonWheelItem(BaseModel):
+    wagon_x: float
+    wagon_y: float
+    runs: int
+    shot_type: Optional[str] = None
+    batter_id: Optional[str] = None
+
+
+class WagonWheelOut(BaseModel):
+    match_id: str
+    available: bool
+    reason: Optional[str] = None
+    shots: List[WagonWheelItem] = []
+
+
+class WormGraphPoint(BaseModel):
+    over: int
+    inn1_score: Optional[int] = None
+    inn2_score: Optional[int] = None
+
+
+class WormGraphOut(BaseModel):
+    match_id: str
+    available: bool
+    data: List[WormGraphPoint] = []
+
+
+class AuditLogOut(BaseModel):
+    id: UUID
+    user_id: Optional[UUID]
+    username: Optional[str]
+    role: Optional[str]
+    action: str
+    resource_type: str
+    resource_id: Optional[str]
+    timestamp: datetime
+    metadata_json: Optional[dict]
+
+    model_config = {"from_attributes": True}
+

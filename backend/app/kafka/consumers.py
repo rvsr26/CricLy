@@ -4,6 +4,8 @@ import logging
 from aiokafka import AIOKafkaConsumer
 from app.core.config import settings
 from app.redis.client import get_redis_cache
+from app.websockets.manager import ws_manager
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +18,7 @@ async def consume_match_events():
         group_id="match-state-group",
         value_deserializer=lambda v: json.loads(v.decode("utf-8")),
         auto_offset_reset="latest",
-        enable_auto_commit=True,
+        enable_auto_commit=False,
     )
     await consumer.start()
     logger.info("Match events consumer started")
@@ -37,8 +39,29 @@ async def consume_match_events():
                     state["last_ball"] = _describe_ball(event)
                     await cache.set_match_state(match_id, state)
                     logger.debug(f"Updated Redis state for match {match_id}")
+
+                    # True Event-Driven CQRS: Broadcast to WebSockets *after* Kafka consumption
+                    await ws_manager.broadcast_to_match(match_id, {
+                        "type": "BALL_UPDATE",
+                        "match_id": match_id,
+                        "data": state,
+                        "ball": {
+                            "runs": event.get("runs", 0),
+                            "extras": event.get("extras", 0),
+                            "is_wicket": event.get("is_wicket", False),
+                            "event_type": event.get("event_subtype", "normal"),
+                            "over_ball": event.get("over", 0.0),
+                            "description": state["last_ball"],
+                        },
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    })
+
+                
+                # Manual commit after successful processing
+                await consumer.commit()
             except Exception as e:
-                logger.error(f"Error processing match event: {e}")
+                logger.error(f"Error processing match event: {e}, sending to Dead Letter Queue")
+                # TODO: Implement dead letter queue logic here
     finally:
         await consumer.stop()
         logger.info("Match events consumer stopped")

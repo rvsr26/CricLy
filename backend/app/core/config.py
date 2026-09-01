@@ -1,4 +1,5 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import model_validator
 from typing import List
 import os
 
@@ -11,14 +12,14 @@ class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
 
     # Security
-    SECRET_KEY: str = "cricpulse-super-secret-key-change-in-production-2024"
+    SECRET_KEY: str = "unsafe-default-secret-key"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # Database
-    DATABASE_URL: str = "postgresql+asyncpg://cricpulse:cricpulse123@localhost:5432/cricpulse_db"
-    DATABASE_SYNC_URL: str = "postgresql://cricpulse:cricpulse123@localhost:5432/cricpulse_db"
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./cricpulse.db")
+    DATABASE_SYNC_URL: str = os.getenv("DATABASE_SYNC_URL", "sqlite:///./cricpulse.db")
 
     # Redis
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -38,19 +39,34 @@ class Settings(BaseSettings):
     # OpenAI
     OPENAI_API_KEY: str = ""
 
-    # CORS
     ALLOWED_ORIGINS: List[str] = [
-        "http://localhost:3000",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
         "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
     ]
 
     # Rate Limiting
     RATE_LIMIT_PER_MINUTE: int = 60
 
-    class Config:
-        env_file = ".env"
-        case_sensitive = True
+    JWT_ALGORITHM: str = "HS256"
+    LOG_LEVEL: str = "info"
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        case_sensitive=True,
+        extra="ignore"
+    )
+
+    @model_validator(mode='after')
+    def validate_secrets(self) -> 'Settings':
+        if self.ENVIRONMENT.lower() == "production" and self.SECRET_KEY == "unsafe-default-secret-key":
+            raise ValueError("FATAL: SECRET_KEY must be securely set in production environment!")
+        return self
 
 
 settings = Settings()

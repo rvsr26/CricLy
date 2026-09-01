@@ -12,10 +12,14 @@ from app.core.config import settings
 
 async def seed_data():
     engine = create_async_engine(settings.DATABASE_URL)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
+        await conn.run_sync(Base.metadata.create_all)
+
     AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
     async with AsyncSessionLocal() as db:
-        print("🚀 Starting Enterprise Seed Data Injection...")
+        print("Starting Enterprise Seed Data Injection...")
 
         # 1. Create Users
         admin_pwd = get_password_hash("admin123")
@@ -23,7 +27,7 @@ async def seed_data():
         
         users = [
             User(username="admin", email="admin@cricpulse.ai", hashed_password=admin_pwd, full_name="System Admin", role=UserRole.ADMIN),
-            User(username="analyst", email="analyst@cricpulse.ai", hashed_password=analyst_pwd, full_name="Lead Analyst", role=UserRole.ANALYST),
+            User(username="analyst", email="analyst@cricpulse.ai", hashed_password=analyst_pwd, full_name="Lead Analyst", role=UserRole.SCORER),
             User(username="viewer", email="fan@cricpulse.ai", hashed_password=get_password_hash("fan123"), full_name="Cricket Fan", role=UserRole.VIEWER)
         ]
         db.add_all(users)
@@ -68,7 +72,7 @@ async def seed_data():
 
         # 5. Create Live Match (Active)
         live_match = Match(
-            id=uuid.UUID("00000000-0000-0000-0000-000000000001"), # Fixed ID for tests
+            id=uuid.UUID("00000000-0000-0000-0000-000000000001"),
             title="IPL 2024: MI vs CSK - El Classico",
             team1_id=mi.id,
             team2_id=csk.id,
@@ -90,7 +94,7 @@ async def seed_data():
         db.add(live_match)
         await db.flush()
 
-        # 6. Add some ball events to the live match for the Time-Travel slider
+        # 6. Add ball events
         events = []
         for i in range(1, 10):
             events.append(BallEvent(
@@ -109,7 +113,7 @@ async def seed_data():
         db.add_all(events)
         
         await db.commit()
-        print("✅ Enterprise Seed Data injected successfully!")
+        print("Enterprise Seed Data injected successfully!")
 
 if __name__ == "__main__":
     asyncio.run(seed_data())

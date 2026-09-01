@@ -26,7 +26,11 @@ def metrics_middleware(app):
         response = await call_next(request)
         latency = time.time() - start_time
         
+        # Prevent cardinality explosion by using the matched route path if available
         endpoint = request.url.path
+        if request.scope.get("route"):
+            endpoint = request.scope["route"].path
+
         REQUEST_COUNT.labels(
             method=request.method, 
             endpoint=endpoint, 

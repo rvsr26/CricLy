@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Target, Shield, AlertTriangle, TrendingUp, Star } from 'lucide-react';
+import { Trophy, Target, Shield, AlertTriangle,  Star } from 'lucide-react';
 
 const FantasyAI = () => {
   const recommendations = [

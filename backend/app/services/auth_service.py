@@ -37,7 +37,8 @@ class AuthService:
 
     @staticmethod
     async def login(db: AsyncSession, username: str, password: str) -> dict:
-        result = await db.execute(select(User).where(User.username == username))
+        from sqlalchemy import or_
+        result = await db.execute(select(User).where(or_(User.username == username, User.email == username)))
         user = result.scalar_one_or_none()
 
         if not user or not verify_password(password, user.hashed_password):

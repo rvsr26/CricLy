@@ -1,16 +1,33 @@
-FROM python:3.10-slim
+# Stage 1: Builder
+FROM python:3.10-slim as builder
 
 WORKDIR /app
-
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip wheel --no-cache-dir --no-deps --wheel-dir /app/wheels -r requirements.txt
 
-COPY . .
+# Stage 2: Runtime
+FROM python:3.10-slim
+
+# Create a non-root user for security
+RUN groupadd -r cricpulse && useradd -r -g cricpulse cricpulse
+
+WORKDIR /app
+RUN apt-get update && apt-get install -y libpq-dev && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /app/wheels /wheels
+COPY --from=builder /app/requirements.txt .
+
+RUN pip install --no-cache /wheels/*
+
+COPY --chown=cricpulse:cricpulse . .
 ENV PYTHONPATH=/app/backend:/app
 
+USER cricpulse
+
+EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

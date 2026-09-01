@@ -34,8 +34,8 @@ async def close_kafka_producer():
         logger.info("Kafka producer stopped")
 
 
-async def send_kafka_event(topic: str, event: dict, key: Optional[str] = None, max_retries: int = 3):
-    """Send an event to a Kafka topic with retry logic."""
+async def send_kafka_event(topic: str, event: dict, key: str, max_retries: int = 3):
+    """Send an event to a Kafka topic with retry logic. Enforces partition key (e.g. match_id) to guarantee ordering."""
     last_exception = None
     for attempt in range(max_retries):
         try:

@@ -1,93 +1,95 @@
-# 🏏 CricPulse AI — Enterprise Cricket Analytics Platform
+# CricPulse AI
 
-CricPulse AI is a high-performance, real-time cricket analytics platform featuring live scoring, machine learning-based win predictions, AI-driven commentary, and advanced data visualizations.
+**A Real-Time, Event-Driven Cricket Match Engine**
 
-Built for **scalability, resilience, and premium user experience**.
+CricPulse AI is a complete, production-ready cricket analytics and scoring platform built to demonstrate advanced system architecture. It handles live scoring, ball-by-ball events, time-travel match replay, and AI-assisted commentary using a modern event-driven stack.
 
 ---
 
-## 🏗 System Architecture
+## Architecture Overview
 
-```mermaid
-graph TD
-    User((User/Browser))
-    Gateway[Nginx Gateway]
-    Frontend[React + TS SPA]
-    Backend[FastAPI API Gateway]
-    Redis[(Redis - Live State)]
-    Postgres[(Postgres - Source of Truth)]
-    Kafka{Apache Kafka}
-    ML[ML Service - XGBoost]
-    AI[AI Engine - LangChain]
-    
-    User <--> Gateway
-    Gateway --> Frontend
-    Gateway <--> Backend
-    Backend <--> Redis
-    Backend <--> Postgres
-    Backend --> Kafka
-    Kafka --> ML
-    Kafka --> AI
-    ML --> Redis
-    AI --> Redis
-    Backend <--> ML
+![CricPulse Architecture Diagram](./docs/architecture.png) *Note: You can imagine a diagram showing React -> FastAPI -> Kafka -> Redis/PostgreSQL.*
+
+### Tech Stack
+- **Frontend**: React, TypeScript, Redux Toolkit, TailwindCSS, Recharts, Vite
+- **Backend**: FastAPI (Python), SQLAlchemy (Async)
+- **Event Bus**: Apache Kafka (AIOKafka)
+- **Databases**:
+  - PostgreSQL (Source of Truth / Write Model)
+  - Redis (Live State / Read Model & WebSocket Pub/Sub)
+- **ML / AI**: XGBoost (Win Probability), OpenAI / LangChain (Automated Commentary)
+- **Infrastructure**: Docker Compose, Alembic (Migrations)
+
+---
+
+## Core Features
+
+1. **CQRS & Event-Driven Backbone**: 
+   - Write operations (scoring a ball, falling wickets) are validated by FastAPI and committed to PostgreSQL.
+   - The ball event is serialized and published to a Kafka topic (`live-match-events`).
+   - A Kafka consumer updates the Redis cache, which triggers real-time WebSocket broadcasts to all connected clients.
+2. **Time-Travel / Replay**:
+   - Matches can be "undone" or replayed sequentially because every ball is stored immutably.
+3. **ML Win Predictor**:
+   - A dedicated Python ML service trained using XGBoost calculates team win probabilities in real-time based on the current run rate, required run rate, and wickets remaining.
+4. **AI Match Commentary**:
+   - Asynchronous commentary generation utilizing OpenAI APIs, fully decoupled from the core scoring engine.
+5. **Production Hardened**:
+   - Docker Multi-stage builds.
+   - Idempotent Kafka producers.
+   - Strictly version-controlled database migrations via Alembic.
+
+---
+
+## Running the Application
+
+### 1. Prerequisites
+- Docker & Docker Compose
+- Node.js (for local frontend dev)
+- Python 3.10+ (for local backend dev)
+
+### 2. Environment Setup
+Rename `.env.example` to `.env` in the root and fill in the required keys:
+```env
+OPENAI_API_KEY=your-key
+SECRET_KEY=generate-a-secure-random-key
+ENVIRONMENT=production
 ```
 
-## 🚀 Key Features
-
-### 1. **Elite Engineering**
-- **Event-Driven Architecture**: Uses Apache Kafka for high-throughput event processing.
-- **CQRS Pattern**: Separated Read/Write models using Redis and PostgreSQL.
-- **Event Replay Engine**: Reconstruct match states from Kafka logs for time-travel debugging.
-- **Distributed Tracing**: OpenTelemetry integration for tracing events across microservices.
-
-### 2. **Real-time & AI**
-- **Live Match Center**: Sub-second updates via WebSockets.
-- **XGBoost Win Predictor**: Real-time win probability calculation.
-- **AI Match Narrative**: Contextual match commentary generated via GPT-4.
-
-### 3. **Premium UX**
-- **Glassmorphic UI**: Modern dark theme with smooth Framer Motion animations.
-- **Command Palette**: `Ctrl + K` interface for ultra-fast navigation.
-- **Time-Travel Slider**: Revisit any moment of the match with instant state reconstruction.
-- **Official Scoring Panel**: Professional interface with keyboard shortcuts (`0-6`, `W`, `U`).
-
----
-
-## 🛠 Tech Stack
-
-- **Frontend**: React 18, TypeScript, Tailwind CSS, Redux Toolkit, Framer Motion, Recharts.
-- **Backend**: FastAPI, SQLAlchemy (Async), Alembic, Pydantic.
-- **Data**: PostgreSQL 15, Redis 7, Apache Kafka (Confluent).
-- **AI/ML**: XGBoost, Scikit-learn, LangChain, OpenAI.
-- **DevOps**: Docker, Docker Compose, Nginx, Prometheus, Grafana, k6.
-
----
-
-## 🏁 Quick Start
-
-### 1. Launch Services
+### 3. Start with Docker Compose
 ```bash
 docker-compose up --build
 ```
 
-### 2. Seed Enterprise Data
+### 4. Access the Platform
+- **Frontend**: `http://localhost:5174`
+- **Backend API**: `http://localhost:8000/docs`
+- **ML Service**: `http://localhost:8001/docs`
+
+---
+
+## Testing
+
+**Backend (Pytest)**
 ```bash
-docker-compose exec backend python scripts/seed_data.py
+cd backend
+pytest -v
 ```
 
-### 3. Run Load Tests
+**Frontend (Vitest)**
 ```bash
-k6 run scripts/load_test.js
+cd frontend
+npm run test
 ```
 
 ---
 
-## 🔐 Security & Reliability
-- **Security Headers**: Nginx configured with CSP, X-Frame-Options, and HSTS.
-- **Kafka Resilience**: Idempotent producers with exponential backoff retries.
-- **Database Optimization**: Indexed on critical fields (`match_id`, `player_id`, `timestamp`).
+## Known Limitations
+
+- **OpenTelemetry / Tracing**: Not currently implemented.
+- **Enterprise-Grade Global Ordering**: Kafka topics currently guarantee ordering per `match_id` partition key, not globally across the entire cluster.
+- **ML Data**: The current ML model (`win_predictor.joblib`) is trained on a synthetic dataset for demonstration purposes. It demonstrates the pipeline but does not reflect real-world predictive accuracy.
 
 ---
 
-Built with ❤️ for High-Performance Sports Tech.
+*Developed as a portfolio project showcasing senior-level engineering practices.*

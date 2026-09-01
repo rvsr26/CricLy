@@ -4,7 +4,7 @@ from uuid import UUID
 from sqlalchemy.future import select
 from sqlalchemy.orm import Session
 from app.db.models import BallEvent, Match
-from app.websockets.manager import manager
+from app.websockets.manager import ws_manager
 from app.kafka.producer import build_ball_event_kafka, send_kafka_event
 
 logger = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ class ReplayEngine:
                 "total_events": len(events),
                 "data": self._serialize_event(event)
             }
-            await manager.broadcast_to_match(str(match_id), payload)
+            await ws_manager.broadcast_to_match(str(match_id), payload)
 
             # 2. (Optional) Re-publish to Kafka for analytics reprocessing
             # kafka_event = build_ball_event_kafka(str(match_id), self._serialize_event(event))

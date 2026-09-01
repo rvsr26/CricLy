@@ -4,8 +4,11 @@ from langchain.text_splitter import RecursiveCharacterTextSplitter
 from langchain.chains import RetrievalQA
 import os
 
+_base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_default_chroma_dir = os.getenv("CHROMA_DB_PATH", os.path.join(_base_dir, "chroma_db"))
+
 class CricketChatbot:
-    def __init__(self, persist_directory: str = "e:/Projects/cricly/ml-service/chroma_db"):
+    def __init__(self, persist_directory: str = _default_chroma_dir):
         self.api_key = os.getenv("OPENAI_API_KEY")
         self.embeddings = OpenAIEmbeddings(api_key=self.api_key) if self.api_key else None
         self.persist_directory = persist_directory
@@ -14,7 +17,7 @@ class CricketChatbot:
         
         if self.embeddings:
             self.vector_db = Chroma(
-                persist_directory=persist_directory,
+                persist_directory=self.persist_directory,
                 embedding_function=self.embeddings
             )
             self._init_qa_chain()

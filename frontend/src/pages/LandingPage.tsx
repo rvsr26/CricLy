@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Zap, Activity, Brain, BarChart3, Database, Globe, ArrowRight, Github, Layout, Layers, ShieldCheck } from 'lucide-react';
+import { Zap, Activity, Brain, BarChart3, Database,  ArrowRight, Github,  Layers, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const LandingPage = () => {
