@@ -2,7 +2,7 @@
 
 **A Real-Time, Event-Driven Cricket Match Engine**
 
-CricPulse AI is a complete, production-ready cricket analytics and scoring platform built to demonstrate advanced system architecture. It handles live scoring, ball-by-ball events, time-travel match replay, and AI-assisted commentary using a modern event-driven stack.
+CricPulse AI is a portfolio project demonstrating event-driven cricket scoring, ball-by-ball events, match replay, and AI-assisted commentary using a modern backend architecture. It is not presented as a production service; see the limitations and model-data notes below.
 
 ---
 
@@ -63,7 +63,7 @@ flowchart LR
 - Python 3.10+ (for local backend dev)
 
 ### 2. Environment Setup
-Rename `.env.example` to `.env` in the root and fill in the required keys:
+Copy `.env.example` to `.env` in the root and set a unique `POSTGRES_PASSWORD` and `SECRET_KEY`. Never commit the resulting `.env` file:
 ```env
 OPENAI_API_KEY=your-key
 SECRET_KEY=generate-a-secure-random-key
@@ -72,7 +72,7 @@ ENVIRONMENT=production
 
 ### 3. Start with Docker Compose
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 ### 4. Access the Platform
