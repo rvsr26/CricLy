@@ -1,20 +1,18 @@
-version: '3.8'
-
 services:
   # --- Databases ---
   db:
     image: postgres:15-alpine
     container_name: cricly-db
     environment:
-      POSTGRES_USER: cricpulse
-      POSTGRES_PASSWORD: cricpulse123
-      POSTGRES_DB: cricpulse_db
+      POSTGRES_USER: ${POSTGRES_USER:-cricpulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-cricpulse_db}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cricpulse -d cricpulse_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -64,11 +62,11 @@ services:
       redis:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgresql+asyncpg://cricpulse:cricpulse123@db:5432/cricpulse_db
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-cricpulse}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@db:5432/${POSTGRES_DB:-cricpulse_db}"
       REDIS_URL: redis://redis:6379/0
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       ML_SERVICE_URL: http://ml-service:8001
-      SECRET_KEY: ${SECRET_KEY:-super-secret-key}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in the root .env file}
 
   ml-service:
     build:

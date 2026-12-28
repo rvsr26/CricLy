@@ -2,13 +2,27 @@
 
 **A Real-Time, Event-Driven Cricket Match Engine**
 
-CricPulse AI is a complete, production-ready cricket analytics and scoring platform built to demonstrate advanced system architecture. It handles live scoring, ball-by-ball events, time-travel match replay, and AI-assisted commentary using a modern event-driven stack.
+CricPulse AI is a portfolio project demonstrating event-driven cricket scoring, ball-by-ball events, match replay, and AI-assisted commentary using a modern backend architecture. It is not presented as a production service; see the limitations and model-data notes below.
 
 ---
 
 ## Architecture Overview
 
-![CricPulse Architecture Diagram](./docs/architecture.png) *Note: You can imagine a diagram showing React -> FastAPI -> Kafka -> Redis/PostgreSQL.*
+The scoring API persists accepted ball events in PostgreSQL and publishes domain events through the outbox publisher. Kafka consumers update the Redis live-state/read model and fan out updates to connected clients. The ML service is a separate prediction component; see the limitations section for the current model-data caveat.
+
+```mermaid
+flowchart LR
+    UI[React + TypeScript clients] --> API[FastAPI scoring API]
+    API --> PG[(PostgreSQL)]
+    API --> OB[Transactional outbox]
+    OB --> K[Kafka topics]
+    K --> C[Event consumers]
+    C --> R[(Redis live read model)]
+    R --> WS[WebSocket updates]
+    API --> ML[XGBoost prediction service]
+    ML --> API
+    API --> CM[Async commentary worker]
+```
 
 ### Tech Stack
 - **Frontend**: React, TypeScript, Redux Toolkit, TailwindCSS, Recharts, Vite
@@ -49,7 +63,7 @@ CricPulse AI is a complete, production-ready cricket analytics and scoring platf
 - Python 3.10+ (for local backend dev)
 
 ### 2. Environment Setup
-Rename `.env.example` to `.env` in the root and fill in the required keys:
+Copy `.env.example` to `.env` in the root and set a unique `POSTGRES_PASSWORD` and `SECRET_KEY`. Never commit the resulting `.env` file:
 ```env
 OPENAI_API_KEY=your-key
 SECRET_KEY=generate-a-secure-random-key
@@ -58,7 +72,7 @@ ENVIRONMENT=production
 
 ### 3. Start with Docker Compose
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 ### 4. Access the Platform

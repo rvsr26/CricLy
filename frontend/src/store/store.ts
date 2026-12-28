@@ -142,6 +142,8 @@ export const { setSeriesList, setCurrentSeries, setPointsTable, setTopScorers, s
 export const { toggleTheme, setTheme } = themeSlice.actions;
 export const { subscribeToMatch, unsubscribeFromMatch, addAlert, clearAlerts } = notificationSlice.actions;
 
+export const matchReducer = matchSlice.reducer;
+
 export const store = configureStore({
   reducer: {
     auth: authSlice.reducer,
