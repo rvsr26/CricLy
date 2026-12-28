@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import matchReducer from '../store/store';
+import { matchReducer } from '../store/store';
 import LiveMatch from '../pages/LiveMatch';
 
 import { vi } from 'vitest';
