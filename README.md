@@ -8,7 +8,21 @@ CricPulse AI is a complete, production-ready cricket analytics and scoring platf
 
 ## Architecture Overview
 
-![CricPulse Architecture Diagram](./docs/architecture.png) *Note: You can imagine a diagram showing React -> FastAPI -> Kafka -> Redis/PostgreSQL.*
+The scoring API persists accepted ball events in PostgreSQL and publishes domain events through the outbox publisher. Kafka consumers update the Redis live-state/read model and fan out updates to connected clients. The ML service is a separate prediction component; see the limitations section for the current model-data caveat.
+
+```mermaid
+flowchart LR
+    UI[React + TypeScript clients] --> API[FastAPI scoring API]
+    API --> PG[(PostgreSQL)]
+    API --> OB[Transactional outbox]
+    OB --> K[Kafka topics]
+    K --> C[Event consumers]
+    C --> R[(Redis live read model)]
+    R --> WS[WebSocket updates]
+    API --> ML[XGBoost prediction service]
+    ML --> API
+    API --> CM[Async commentary worker]
+```
 
 ### Tech Stack
 - **Frontend**: React, TypeScript, Redux Toolkit, TailwindCSS, Recharts, Vite
